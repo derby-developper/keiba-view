@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta name="robots" content="noindex,nofollow">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>D.E.R.B.Y. — HS競馬予想システム</title>
+<style>
+:root{
+  --bg:#f2f4ee; --s1:#ffffff; --s2:#f7f9f3; --line:#e1e6da; --ink:#111611; --sub:#677166;
+  --acc:#2b6d1b; --accf:#16211a; --accfi:#d2fa78; --lime:#b6ea3c; --glow:rgba(150,220,70,.38);
+  --gold:#9a6a05; --goldf:#f6e3ad; --neg:#c2402e; --negf:#fbe3de;
+  --t-mae:#e07a1f; --t-koui:#1f9a62; --t-sashi:#2f6fd0; --t-oi:#7a55c4; --t-hoka:#c2c7bb;
+  --turf1:#cfe6c0; --turf2:#b5d8a4; --sh:0 8px 24px rgba(20,40,20,.08);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){ --bg:#080c09; --s1:#111813; --s2:#172019; --line:#243026; --ink:#eef3ea; --sub:#8b978c;
+    --acc:#c8f560; --accf:#c8f560; --accfi:#0e150a; --lime:#c8f560; --glow:rgba(140,230,90,.22);
+    --gold:#f3c14b; --goldf:#3a2f12; --neg:#ff7d69; --negf:#3b1b17;
+    --t-mae:#ff9d4d; --t-koui:#4fd69a; --t-sashi:#6aa8ff; --t-oi:#b693ff; --t-hoka:#39443a;
+    --turf1:#143220; --turf2:#0e2618; --sh:0 10px 30px rgba(0,0,0,.5); }
+}
+:root[data-theme="dark"]{ --bg:#080c09; --s1:#111813; --s2:#172019; --line:#243026; --ink:#eef3ea; --sub:#8b978c;
+    --acc:#c8f560; --accf:#c8f560; --accfi:#0e150a; --lime:#c8f560; --glow:rgba(140,230,90,.22);
+    --gold:#f3c14b; --goldf:#3a2f12; --neg:#ff7d69; --negf:#3b1b17;
+    --t-mae:#ff9d4d; --t-koui:#4fd69a; --t-sashi:#6aa8ff; --t-oi:#b693ff; --t-hoka:#39443a;
+    --turf1:#143220; --turf2:#0e2618; --sh:0 10px 30px rgba(0,0,0,.5); }
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;-webkit-font-smoothing:antialiased}
+body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.lbl{font-size:10.5px;letter-spacing:.14em;color:var(--sub);font-weight:700}
+/* ---- 上の帯 ---- */
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.top .wrap{display:flex;align-items:center;gap:10px;min-height:50px}
+.top .ttl{flex:1;font-weight:800;font-size:15px;letter-spacing:.02em;line-height:1.25}
+.back{width:36px;height:36px;border-radius:50%;background:var(--s1);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.han{font-size:11px;color:var(--sub);text-align:right;line-height:1.35;white-space:nowrap}
+.han b{color:var(--ink);font-weight:700}
+.live{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 3px var(--glow);margin-right:5px;vertical-align:1px}
+.new{display:inline-block;background:var(--goldf);color:var(--gold);font-size:11px;border-radius:999px;padding:1px 8px;font-weight:700}
+.mihon{display:inline-block;border:1px dashed var(--sub);color:var(--sub);font-size:10px;border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:middle;font-weight:400;letter-spacing:0}
+/* ---- 顔（ヒーロー） ---- */
+.hero{position:relative;overflow:hidden;border-radius:26px;padding:20px 20px 18px;margin-top:6px;background:var(--s1);border:1px solid var(--line);box-shadow:var(--sh)}
+.hero::before{content:"";position:absolute;inset:-40% -20% auto auto;width:95%;aspect-ratio:1;background:radial-gradient(closest-side,var(--glow),transparent);pointer-events:none}
+.hero::after{content:"";position:absolute;right:-70px;bottom:-110px;width:270px;height:200px;border-radius:50%;border:16px solid color-mix(in srgb,var(--lime) 16%,transparent);box-shadow:inset 0 0 0 10px color-mix(in srgb,var(--lime) 7%,transparent);pointer-events:none}
+.hero>*{position:relative;z-index:1}
+.hero .big{font-size:44px;font-weight:800;line-height:1;letter-spacing:-.03em;margin:8px 0 4px}
+.hero .big small{font-size:15px;font-weight:700;letter-spacing:.06em;margin-left:8px;color:var(--sub)}
+.hero h1{font-size:27px;line-height:1.25;margin:8px 0 10px;font-weight:800;word-break:break-all}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font-size:12px;font-weight:600;border-radius:999px;padding:3px 11px;background:var(--s2);border:1px solid var(--line);white-space:nowrap}
+.pill.a{background:var(--accf);color:var(--accfi);border-color:transparent;font-weight:800}
+.pill.g{background:var(--goldf);color:var(--gold);border-color:transparent;font-weight:800}
+.hero .nx{display:flex;gap:10px;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;width:100%}
+.hero .nx b{font-size:16px}
+.hero .nx .go{margin-left:auto;width:32px;height:32px;border-radius:50%;background:var(--accf);color:var(--accfi);display:flex;align-items:center;justify-content:center;font-weight:800}
+.hero .say{font-size:14px;line-height:1.7;margin-top:12px}
+h2{font-size:19px;font-weight:800;margin:30px 0 4px;letter-spacing:.01em;display:flex;align-items:baseline;gap:8px}
+h2 .n{font-size:11px;font-weight:800;color:var(--accfi);background:var(--accf);border-radius:999px;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;flex:none;align-self:center}
+.h2s{font-size:12.5px;color:var(--sub);margin:0 0 12px;line-height:1.6}
+h3{font-size:11px;letter-spacing:.14em;color:var(--sub);font-weight:700;margin:22px 0 8px}
+h3 span{letter-spacing:0;font-weight:400;margin-left:6px}
+/* ---- 替わった所 ---- */
+.kw{background:var(--goldf);border-radius:18px;padding:10px 14px;margin-top:12px}
+.kw .kh{font-size:10.5px;color:var(--gold);font-weight:800;letter-spacing:.14em}
+.kw button,.kw div.r{display:flex;gap:8px;width:100%;padding:4px 0;font-size:13px;line-height:1.5;align-items:baseline}
+.kw .ks{flex:none;font-size:10.5px;font-weight:800;color:var(--goldf);background:var(--gold);border-radius:999px;padding:0 8px;min-width:40px;text-align:center}
+.kw .pl{flex:none;color:var(--gold);font-size:12px;min-width:46px;font-weight:700}
+/* ---- 選ぶ所 ---- */
+.seg{display:flex;background:var(--s2);border:1px solid var(--line);border-radius:16px;padding:4px;gap:4px}
+.seg button{flex:1;text-align:center;border-radius:12px;padding:9px 4px;font-size:13px;color:var(--sub);line-height:1.3;font-weight:600}
+.seg button.on{background:var(--accf);color:var(--accfi);font-weight:800}
+.seg button small{display:block;font-size:10.5px;font-weight:600;opacity:.85}
+.seg button b{font-size:19px;display:block;line-height:1.15}
+/* ---- 進み具合の帯 ---- */
+.rail{position:sticky;top:50px;z-index:4;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:8px 0;margin-top:10px}
+.rail .in{display:flex;gap:6px;align-items:center}
+.rail button{flex:1;text-align:center;font-size:12.5px;font-weight:700;color:var(--sub);border-radius:999px;padding:7px 2px;border:1px solid var(--line);background:var(--s1);white-space:nowrap}
+.rail button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rail i{flex:none;width:8px;height:1px;background:var(--line)}
+section{scroll-margin-top:104px}
+/* ---- ホームの鞍 ---- */
+.rc{display:grid;grid-template-columns:62px 1fr;gap:0 12px;width:100%;background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:13px 14px;margin-bottom:10px;align-items:start}
+.rc .tm{text-align:left;line-height:1.15}
+.rc .tm b{display:block;font-size:19px;font-weight:800}
+.rc .tm span{font-size:11.5px;color:var(--sub);font-weight:700}
+.rc .tm em{display:block;font-style:normal;font-size:10.5px;color:var(--acc);font-weight:800;margin-top:3px}
+.rc .bd{min-width:0}
+.rc .nm{font-size:15px;font-weight:800;line-height:1.35;word-break:break-all}
+.rc .mt2{font-size:11.5px;color:var(--sub);margin:1px 0 7px}
+.rc.big{grid-template-columns:1fr;border-radius:24px;padding:16px;box-shadow:var(--sh);position:relative;overflow:hidden}
+.rc.big::before{content:"";position:absolute;inset:-60% -30% auto auto;width:80%;aspect-ratio:1;background:radial-gradient(closest-side,var(--glow),transparent);pointer-events:none}
+.rc.big>*{position:relative}
+.rc.big .hd1{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--sub);font-weight:700}
+.rc.big .hd1 b{font-size:22px;color:var(--ink);font-weight:800}
+.rc.big .hd1 .r{margin-left:auto}
+.rc.big .nm{font-size:22px;margin:4px 0 10px}
+.rc .om{font-size:14px;line-height:1.65;margin:10px 0 2px}
+.rc .jk{display:flex;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;flex-wrap:wrap}
+.rc .jk .dg{margin-left:auto}
+.kata{display:inline-block;font-size:11px;font-weight:800;color:var(--accfi);background:var(--accf);border-radius:999px;padding:1px 9px;white-space:nowrap}
+/* ---- 展開の帯 ---- */
+.bar{display:flex;height:22px;border-radius:999px;overflow:hidden;font-size:10.5px;color:#fff;font-weight:800;line-height:22px;white-space:nowrap;gap:2px}
+.bar.th{height:8px;font-size:0}
+.bar i{font-style:normal;text-align:center;overflow:hidden;min-width:0;border-radius:3px}
+.bar i.off{opacity:.2}
+.t-mae{background:var(--t-mae)}.t-koui{background:var(--t-koui)}.t-sashi{background:var(--t-sashi)}.t-oi{background:var(--t-oi)}.t-hoka{background:var(--t-hoka)}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .bar,:root:not([data-theme="light"]) .to{color:#08100a!important} }
+[data-theme="dark"] .bar,[data-theme="dark"] .to{color:#08100a!important}
+/* ---- 馬番（枠の色） ---- */
+.no{display:inline-flex;align-items:center;justify-content:center;flex:none;width:26px;height:26px;border-radius:8px;font-weight:800;font-size:13px;font-variant-numeric:tabular-nums;border:1px solid rgba(0,0,0,.28)}
+.w1{background:#fff;color:#111}.w2{background:#1d1d1d;color:#fff;border-color:rgba(255,255,255,.35)}.w3{background:#e0392f;color:#fff}.w4{background:#2a66cf;color:#fff}
+.w5{background:#f4d51f;color:#111}.w6{background:#2ea24f;color:#fff}.w7{background:#f58d1d;color:#111}.w8{background:#f6a0bd;color:#111}
+/* ---- 診断の帯（力・状態・条件・陣営・前走） ---- */
+.dg{display:inline-flex;gap:3px;flex:none}
+.dg i{font-style:normal;width:22px;height:22px;border-radius:7px;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.dg.big i{width:26px;height:26px;font-size:11.5px;border-radius:8px}
+.dg .d3{background:var(--accf);color:var(--accfi)}
+.dg .d2{background:color-mix(in srgb,var(--sub) 22%,transparent);color:var(--ink)}
+.dg .d1{box-shadow:inset 0 0 0 1.5px var(--neg);color:var(--neg)}
+.dg .d0{box-shadow:inset 0 0 0 1px var(--line);color:var(--sub);opacity:.6}
+.dleg{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--sub);align-items:center;margin:8px 0}
+.dleg .dg i{width:16px;height:16px;border-radius:5px;font-size:0}
+.dleg{gap:6px}.dleg .dg{margin-left:8px}.dleg .dg:first-child{margin-left:0}.dleg .od{flex-basis:100%}
+.rc .jk .dg{margin-left:0;flex-basis:100%}
+.fds{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.fd{font-size:11px;font-weight:700;border-radius:999px;padding:1px 9px;line-height:1.7;white-space:nowrap;border:1.5px solid var(--acc);color:var(--acc)}
+.fd.s3{background:var(--accf);color:var(--accfi);border-color:transparent}
+.fd.s1{border-style:dashed;font-weight:600}
+.fd.gray{border-color:var(--sub);color:var(--sub)}
+.fd.tj{border-color:var(--gold);color:var(--gold)}
+.fd.tj.s3{background:var(--gold);color:var(--goldf)}
+/* ---- 強い順の札 ---- */
+.jn{display:flex;gap:12px;width:100%;background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:8px;align-items:flex-start}
+.jn .rk{flex:none;width:26px;font-size:30px;font-weight:800;line-height:1;color:var(--sub);opacity:.55;text-align:center;font-variant-numeric:tabular-nums}
+.jn.first{border-color:transparent;box-shadow:0 0 0 1.5px var(--acc),var(--sh)}
+.jn.first .rk{color:var(--acc);opacity:1}
+.jn .bd{flex:1;min-width:0}
+.jn .l1{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.jn .nm{font-weight:800;font-size:17px;line-height:1.3;word-break:break-all}
+.jn .dg{margin:8px 0 6px}
+.jn .wy{font-size:13px;color:var(--sub);line-height:1.65}
+.jn .ot{font-size:12px;color:var(--gold);margin-top:6px;line-height:1.6}
+.mx{width:100%;border-collapse:collapse;table-layout:fixed}
+.mx th{font-size:10.5px;color:var(--sub);font-weight:700;padding:4px 0;text-align:center;width:30px}
+.mx th.nmh{width:auto}
+.mx td{padding:6px 0;border-top:1px solid var(--line);vertical-align:middle}
+.mx td.nm{font-weight:700;font-size:14px;line-height:1.35;word-break:break-all;padding-left:8px}
+.mx td.c{text-align:center}
+.mx td.c i{display:inline-block;width:18px;height:18px;border-radius:6px;vertical-align:middle}
+.mx .d3{background:var(--accf)}.mx .d2{background:color-mix(in srgb,var(--sub) 26%,transparent)}.mx .d1{box-shadow:inset 0 0 0 1.5px var(--neg)}.mx .d0{box-shadow:inset 0 0 0 1px var(--line)}
+/* ---- 展開の図 ---- */
+.zu{position:relative;overflow:hidden;border-radius:24px;padding:12px 8px 14px;margin-top:10px;background:repeating-linear-gradient(90deg,var(--turf1) 0 12.5%,var(--turf2) 12.5% 25%);border:1px solid var(--line)}
+.zu::after{content:"";position:absolute;left:-12%;right:-12%;top:-70%;height:120%;border-radius:50%;border:2px solid color-mix(in srgb,#fff 40%,transparent);pointer-events:none}
+.zu>*{position:relative;z-index:1}
+.zu .dir{font-size:11px;font-weight:700;padding:0 8px 8px;display:flex;align-items:center;gap:6px}
+.zu .dir::before{content:"";width:26px;height:2px;background:currentColor;clip-path:polygon(0 50%,30% 0,30% 40%,100% 40%,100% 60%,30% 60%,30% 100%);height:9px}
+.zu .lanes{display:grid}
+.zu .lane{padding:0 3px;border-left:1.5px dashed color-mix(in srgb,#fff 55%,transparent);min-height:96px}
+.zu .lane:first-child{border-left:0}
+.zu .lane .lh{font-size:11px;text-align:center;margin-bottom:8px;font-weight:800}
+.zu .dots{display:flex;flex-wrap:wrap;gap:8px 5px;justify-content:center}
+.hd{position:relative;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;border:1px solid rgba(0,0,0,.3);opacity:.38;transition:opacity .2s,box-shadow .2s}
+.hd.on{opacity:1;box-shadow:0 0 0 2px var(--turf1),0 0 0 4px var(--ink),0 6px 14px rgba(0,0,0,.35)}
+.hd.jiku.on{box-shadow:0 0 0 2px var(--turf1),0 0 0 4.5px var(--lime),0 0 18px 6px var(--glow)}
+.hd.my::after{content:"自";position:absolute;left:-7px;top:-7px;width:16px;height:16px;border-radius:50%;background:var(--accf);color:var(--accfi);font-size:10px;line-height:16px;text-align:center;font-weight:800}
+.hd .ch{position:absolute;right:-4px;top:-4px;width:11px;height:11px;border-radius:50%;background:var(--gold);border:2px solid var(--turf1)}
+.zu .leg{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;font-weight:600;padding:12px 8px 0}
+.zu .leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.tx{font-size:14.5px;line-height:1.75;margin:14px 2px 10px}
+.box{background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:4px 14px}
+.hr{display:flex;gap:10px;width:100%;padding:12px 0;border-top:1px solid var(--line);align-items:flex-start}
+.hr:first-of-type{border-top:0}
+.hr .bd{flex:1;min-width:0}
+.hr .l1{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hr .nm{font-weight:800;font-size:16px;line-height:1.35;word-break:break-all}
+.hr em,.jn em{font-style:normal;font-size:10.5px;font-weight:800;color:var(--accfi);background:var(--accf);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.hr .dg{margin-top:6px}
+.hr .wy{font-size:13px;color:var(--sub);line-height:1.65;margin-top:5px}
+.hr .go{color:var(--sub);align-self:center;font-size:18px;flex:none}
+/* ---- 分かれ目 ---- */
+.wk{background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:14px;position:relative}
+.wk .q{font-weight:800;font-size:15.5px;line-height:1.5}
+.wk .eda{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.wk .eda button{border:1.5px solid var(--line);border-radius:14px;padding:10px;font-size:13px;line-height:1.5;background:var(--s2)}
+.wk .eda button.on{border-color:var(--acc)}
+.wk .eda b{display:block;font-size:13px}
+.to{display:inline-block;color:#fff;font-size:10.5px;font-weight:800;border-radius:999px;padding:0 8px}
+.wk .eda .to{margin:5px 0 3px}
+.wk .eda span.a{display:block;color:var(--sub);font-size:12px}
+.sot{border-style:dashed}
+/* ---- 買い目 ---- */
+.km{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:4px 9px;padding:11px 0;border-top:1px solid var(--line)}
+.km:first-child{border-top:0}
+.km.dim{opacity:.36}
+.km.out{opacity:.45}
+.km.out .why{text-decoration:line-through}
+.km .pr{flex:none;display:flex;align-items:center;gap:3px;font-size:12px;color:var(--sub)}
+.km .mid{flex:1;min-width:0}
+.km .wb{height:8px;border-radius:999px;background:linear-gradient(90deg,var(--acc),var(--lime));min-width:4px}
+.km .why{grid-column:1/-1;font-size:12px;color:var(--sub);line-height:1.55}
+.km .rt{flex:none;width:72px;text-align:right;font-size:11px;color:var(--sub);line-height:1.4}
+.km .rt b{display:block;font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
+.km .rt small{display:block;font-size:11px}
+.km .rt .lo,.sm .lo{color:var(--neg);font-weight:800}
+.km .tg{flex:none;font-size:11px;color:var(--sub);border:1px solid var(--line);border-radius:999px;padding:4px 8px;white-space:nowrap}
+#kmlist .sm{border-top:1px solid var(--line);padding:10px 0;font-size:13px;color:var(--sub);line-height:1.6}
+#kmlist .sm b{color:var(--ink);font-variant-numeric:tabular-nums}
+.mjs{display:flex;flex-wrap:wrap;gap:8px}
+.mj{display:flex;align-items:center;gap:7px;border:1.5px solid var(--line);border-radius:14px;padding:7px 11px;font-size:14px;font-weight:700;line-height:1.3;background:var(--s1);max-width:100%}
+.mj span{word-break:break-all}
+.mj.on{border-color:var(--acc);box-shadow:0 0 0 3px var(--glow)}
+.btn{display:inline-block;border-radius:999px;padding:11px 18px;font-size:14px;font-weight:800;text-align:center;background:var(--accf);color:var(--accfi)}
+.btn.ghost{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.rowb{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.bud{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub);font-weight:700}
+.bud input{width:104px;font:inherit;font-size:16px;font-weight:700;padding:8px 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--s1);color:var(--ink);text-align:right}
+.bud input:focus{outline:0;border-color:var(--acc)}
+.note{font-size:12px;color:var(--sub);line-height:1.65;margin-top:8px}
+details.fo{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:0 14px;margin-bottom:8px}
+details.fo summary{font-size:14px;font-weight:800;padding:13px 0;list-style:none;display:flex;gap:8px;align-items:baseline}
+details.fo summary::-webkit-details-marker{display:none}
+details.fo summary::after{content:"＋";margin-left:auto;color:var(--sub);font-weight:400}
+details.fo[open] summary::after{content:"−"}
+details.fo summary span{font-size:12px;color:var(--sub);font-weight:400}
+details.fo .box{border:0;padding:0;border-radius:0;background:none}
+.fh{font-size:11px;color:var(--sub);font-weight:800;padding:8px 0 0;letter-spacing:.1em}
+.fr{display:flex;gap:10px;padding:11px 0;border-top:1px solid var(--line);align-items:flex-start}
+.fr:first-child{border-top:0}
+.fr .l{flex:none;width:64px}
+.fr .l b{display:block;font-size:14px}
+.fr .l2{flex:none;width:44px}
+.fr .w{flex:1;font-size:14px;line-height:1.65}
+.mt{display:flex;gap:3px;margin-top:6px}
+.mt i{width:17px;height:5px;border-radius:3px;background:var(--line)}
+.mt.d3 i{background:var(--acc)}.mt.d2 i:nth-child(-n+2){background:var(--sub)}.mt.d1 i:first-child{background:var(--neg)}
+.dw{font-size:11px;font-weight:800}
+.dw.d3{color:var(--acc)}.dw.d1{color:var(--neg)}.dw.d2,.dw.d0{color:var(--sub)}
+/* ---- 下の浮いた帯（控え） ---- */
+.foot{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));z-index:6;pointer-events:none}
+.foot .in{pointer-events:auto;max-width:400px;margin:0 16px;display:flex;align-items:center;gap:8px;background:var(--accf);color:var(--accfi);border-radius:999px;padding:6px 6px 6px 18px;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+@media (min-width:432px){ .foot .in{margin:0 auto} }
+.foot button.ct{flex:1;font-size:12px;line-height:1.35;font-weight:600;padding:6px 0}
+.foot .ct b{font-size:15px}
+.foot .cp{flex:none;background:var(--accfi);color:var(--accf);border-radius:999px;padding:9px 14px;font-size:13px;font-weight:800}
+/* ---- 馬の段 ---- */
+.ov{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center}
+.sh{background:var(--bg);width:100%;max-width:560px;max-height:90vh;overflow-y:auto;border-radius:28px 28px 0 0;padding:8px 18px calc(24px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){ .sh{animation:none} html{scroll-behavior:auto} }
+.sh .grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:4px auto 14px}
+.sh .hh{display:flex;gap:12px;align-items:flex-start}
+.sh .hh .no{width:40px;height:40px;font-size:18px;border-radius:12px}
+.sh .hn{font-size:24px;font-weight:800;line-height:1.25;word-break:break-all}
+.sh .hs{font-size:12px;color:var(--sub);margin-top:2px}
+.sh .x{margin-left:auto;width:34px;height:34px;border-radius:50%;background:var(--s1);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;flex:none;font-size:15px}
+.rad{display:flex;justify-content:center;margin:22px 0 0}
+.rad svg{width:230px;height:206px;overflow:visible}
+.pos4{display:grid;gap:4px;margin-top:6px}
+.pos4 i{font-style:normal;text-align:center;font-size:11px;color:var(--sub);background:var(--s2);border:1px solid var(--line);border-radius:999px;padding:3px 0;font-weight:600}
+.pos4 i.on{background:var(--ink);color:var(--bg);font-weight:800;border-color:var(--ink)}
+.yt{font-size:14.5px;line-height:1.8}
+.empty{color:var(--sub);font-size:13px;padding:10px 0}
+.load{padding:60px 0;text-align:center;color:var(--sub)}
+/* ---- 前回の決着・控え ---- */
+.tb{padding:6px 10px;overflow-x:auto}
+.tb table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.tb th{font-weight:700;color:var(--sub);font-size:11px;text-align:right;padding:6px 4px;white-space:nowrap}
+.tb td{text-align:right;padding:8px 4px;border-top:1px solid var(--line)}
+.tb th:first-child,.tb td.l{text-align:left}
+.up{color:var(--t-sashi);font-weight:800}.dn{color:var(--neg);font-weight:800}
+.me{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:12px}
+.me .ml{width:44px;flex:none;color:var(--sub);font-weight:700}
+.me .mb{flex:1;height:10px;background:var(--line);border-radius:5px;position:relative}
+.me .mb i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--acc),var(--lime));border-radius:5px}
+.me .mb u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.me .mv{width:112px;flex:none;text-align:right;font-weight:800}
+.me .mv small{display:block;font-weight:400;color:var(--sub);font-size:10.5px}
+.jr{display:flex;gap:8px;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.5}
+.jr:first-child{border-top:0}
+.jr small{display:block;color:var(--sub);font-size:11.5px}
+.jr>span{flex:none;font-size:12px}
+.sl{display:flex;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.5}
+.sl:first-child{border-top:0}
+.sl span{flex:1;word-break:break-all}
+.sl button{flex:none;color:var(--neg);font-size:12px;border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.lnk{display:flex;align-items:center;gap:10px;width:100%;background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:14px 16px;margin-top:18px;font-weight:800}
+.lnk span{font-weight:400;color:var(--sub);font-size:12px}
+.lnk i{margin-left:auto;font-style:normal;color:var(--sub)}
+
+/* ===== 診断の見せ方の案（?an=2＝点と横棒／?an=3＝輪と棒の高さ）。案1は今の版 ===== */
+.en{font-family:ui-sans-serif,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;font-weight:800;letter-spacing:.09em;font-size:10.5px}
+.dn{display:inline-flex;gap:3px;align-items:center;flex:none}
+.dn i{font-style:normal;width:22px;height:22px;border-radius:7px;font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.dn.big i{width:27px;height:27px;font-size:14px;border-radius:8px}
+.dn .d3{background:var(--accf);color:var(--accfi)}
+.dn .d2{background:color-mix(in srgb,var(--sub) 22%,transparent);color:var(--ink)}
+.dn .d1{box-shadow:inset 0 0 0 1.5px var(--neg);color:var(--neg)}
+.dn .d0{box-shadow:inset 0 0 0 1px var(--line);color:var(--sub);opacity:.7}
+.dn .tt{color:var(--ink);margin-left:9px;font-size:19px;font-weight:800;letter-spacing:-.02em}
+.dn .tt small{font-size:11px;color:var(--sub);font-weight:700;margin-left:1px}
+.eq{display:inline-flex;gap:4px;align-items:flex-end;height:22px;flex:none}
+.eq i{width:7px;border-radius:4px;display:block}
+.eq.big{height:28px;gap:5px}.eq.big i{width:9px;border-radius:5px}
+.eq .d3{height:100%;background:var(--acc)}
+.eq .d2{height:62%;background:color-mix(in srgb,var(--sub) 60%,transparent)}
+.eq .d1{height:30%;background:var(--neg)}
+.eq .d0{height:100%;background:none;border-left:1.5px dotted var(--sub);width:0;margin:0 3px;border-radius:0;opacity:.6}
+.eq.big .d0{margin:0 4px}
+.jn .dn,.jn .eq{margin:8px 0 6px}.hr .dn,.hr .eq{margin-top:6px}.rc .jk .dn,.rc .jk .eq{flex-basis:100%}
+.dleg .dn i{width:17px;height:17px;font-size:10.5px;border-radius:5px}.dleg .dn,.dleg .eq{margin-left:8px}.dleg .dn:first-child,.dleg .eq:first-child{margin-left:0}
+.dleg .eq{height:16px}.dleg .od .en{font-size:9.5px;color:var(--ink)}
+.mx.a2 th,.mx.a3 th{font-family:ui-sans-serif,system-ui,sans-serif;font-size:8px;letter-spacing:.04em;font-weight:800}
+.mx.a2 th{width:25px;font-size:7.5px;letter-spacing:0}.mx.a2 th.sm{width:32px;text-align:right}.mx.a2 th.nmh,.mx.a3 th.nmh{width:auto}
+.mx.a2 td.nm{font-size:13px;padding-left:4px}
+.mx.a2 td.c b{background:none!important;box-shadow:none!important;font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums}
+.mx.a2 td.c .d3{color:var(--acc)}.mx.a2 td.c .d2{color:var(--ink);opacity:.75}.mx.a2 td.c .d1{color:var(--neg)}.mx.a2 td.c .d0{color:var(--sub);opacity:.6}
+.mx.a2 td.sm{text-align:right;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}.mx.a2 td.sm small{font-size:10px;color:var(--sub);font-weight:700}
+.mx.a2 td.c i,.mx.a3 td.c i{border-radius:50%;box-shadow:none;background:none}
+.mx.a2 td.c i.d3,.mx.a3 td.c .d3{width:15px;height:15px;background:var(--acc)}
+.mx.a2 td.c i.d2,.mx.a3 td.c .d2{width:9px;height:9px;background:color-mix(in srgb,var(--sub) 65%,transparent)}
+.mx.a2 td.c i.d1,.mx.a3 td.c .d1{width:7px;height:7px;box-shadow:inset 0 0 0 1.5px var(--neg)}
+.mx.a2 td.c i.d0,.mx.a3 td.c .d0{width:8px;height:0;border-top:1.5px dotted var(--sub);border-radius:0;opacity:.7}
+.sc{display:flex;gap:18px;align-items:center;margin:20px 2px 4px}
+.sc .tot{flex:none;text-align:center;min-width:104px}
+.sc .tot b{font-size:64px;font-weight:800;letter-spacing:-.04em;line-height:1;color:var(--acc)}
+.sc .tot span{font-size:17px;font-weight:800;color:var(--sub);margin-left:3px}
+.sc .tot small{display:block;margin-top:6px;font-size:10px;color:var(--sub);letter-spacing:.09em;font-weight:800}
+.hbs{flex:1;display:grid;gap:9px}
+.hbr{display:grid;grid-template-columns:50px 1fr 14px;gap:8px;align-items:center}
+.hbr em{font-style:normal;color:var(--sub)}.hbr b{font-size:13px;font-weight:800;text-align:right}
+.hb{display:flex;gap:3px}.hb i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.hb.d3 i{background:var(--acc)}.hb.d2 i:nth-child(-n+2){background:color-mix(in srgb,var(--sub) 70%,transparent)}.hb.d1 i:first-child{background:var(--neg)}
+.hb.d0 i{background:none;box-shadow:inset 0 0 0 1px var(--line)}
+.rg{display:flex;justify-content:center;margin:14px 0 0}.rg svg{width:260px;height:232px;overflow:visible}
+.fe .l{width:80px}.fe .l .en{display:block;font-size:10px;letter-spacing:.06em;color:var(--ink)}.fe .l small{display:block;font-size:10px;color:var(--sub);margin-top:1px}
+.fe .l .pn{display:block;margin-top:5px;font-size:20px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.fe .l .pn.d3{color:var(--acc)}.fe .l .pn.d1{color:var(--neg)}.fe .l .pn.d2{color:var(--ink);opacity:.8}.fe .l .pn.d0{color:var(--sub)}
+.dt{display:flex;gap:4px;margin-top:7px}.dt i{width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line)}
+.dt.d3 i{background:var(--acc);box-shadow:none}.dt.d2 i:nth-child(-n+2){background:color-mix(in srgb,var(--sub) 70%,transparent);box-shadow:none}.dt.d1 i:first-child{background:var(--neg);box-shadow:none}
+.dt.d0 i{box-shadow:none;width:8px;height:0;border-top:1.5px dotted var(--sub);border-radius:0;margin-top:4px}
+#answ{position:fixed;right:10px;bottom:96px;z-index:30;display:flex;flex-direction:column;gap:4px;padding:5px;border-radius:16px;background:color-mix(in srgb,var(--bg) 82%,transparent);box-shadow:0 0 0 1px var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#answ span{font-size:9px;color:var(--sub);text-align:center;font-weight:700}
+#answ button{width:30px;height:30px;border-radius:11px;border:0;background:none;color:var(--sub);font-weight:800;font-size:13px}
+#answ button.on{background:var(--ink);color:var(--bg)}
+.dn i u{width:8px;height:8px;border-radius:50%;background:currentColor;text-decoration:none;display:block}
+.sc .tot small+small{letter-spacing:0;font-weight:700;margin-top:2px}
+.sc .stc{margin-top:10px;font-size:10px;color:var(--sub)}.sc .stc b{font-size:15px;color:var(--ink);letter-spacing:0}
+.hbr.r2{grid-template-columns:50px 1fr 38px}.hbr.r2 b{font-size:15px;font-variant-numeric:tabular-nums}.hbr.r2 b small{font-size:9.5px;color:var(--sub);font-weight:700}
+.rkb{position:relative;height:8px;border-radius:4px;background:linear-gradient(90deg,color-mix(in srgb,var(--sub) 34%,transparent),var(--line))}
+.rkb i{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;transform:translate(-50%,-50%);margin-left:0;background:var(--sub);box-shadow:0 0 0 3px var(--bg)}
+.rkb{margin:0 7px}.rkb.d3 i{background:var(--acc)}.rkb.d1 i{background:var(--neg)}
+.fe .l .pn small{font-size:10px;color:var(--sub);font-weight:700}
+.seg.kt{margin-top:10px}.seg.kt button small{font-size:11px;line-height:1.35;min-height:2.7em;display:flex;align-items:center;justify-content:center}
+.seg.kt button b{font-size:17px}.seg.kt button b i{font-style:normal;font-size:11px;margin-left:1px}
+.u4{margin-top:14px}.u4 .lb{font-size:12px;font-weight:800;color:var(--sub);margin-bottom:8px}
+.u4g{display:grid;grid-template-columns:1fr;gap:6px}
+.u4g button{display:flex;align-items:center;gap:8px;flex-wrap:wrap;text-align:left;padding:9px 12px;border-radius:14px;background:var(--s2);border:1px solid var(--line);color:var(--ink)}
+.u4g button span:not(.no){font-weight:800;font-size:14px;line-height:1.3;flex:1;min-width:0}
+.u4g button em{font-style:normal;font-size:10.5px;font-weight:800;color:var(--accfi);background:var(--accf);border-radius:999px;padding:2px 8px}
+.mx.a2 td.c b.g{font-size:12px;opacity:.9}
+.h2r{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 2px}
+.h2r>div{background:var(--s2);border:1px solid var(--line);border-radius:18px;padding:12px 8px 10px;text-align:center}
+.h2r b{display:block;font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums}
+.h2r b i{font-style:normal;font-size:15px;color:var(--sub);margin:0 2px;letter-spacing:0}
+.h2r b .ga{font-style:normal;color:var(--acc)}
+.h2r small{display:block;margin-top:4px;font-size:11px;color:var(--sub);font-weight:700}
+.rad svg text tspan{font-weight:700}
+/* 本線（?an 無し）：5項目は A・B・C だけ。A＝塗りと太字／B＝中間／C＝薄い／–＝点線 */
+.dn .d1{box-shadow:inset 0 0 0 1px var(--line);color:var(--sub);font-weight:500;opacity:.75}
+.dn .d2{font-weight:700}.dn .d3{font-weight:900}
+.mx.a2 td{padding:3px 0}.mx.a2 th{font-size:8px;padding:2px 0 4px}
+.mx.a2 td.c b{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border-radius:7px;font-size:12.5px}
+.mx.a2 td.c b.d3{background:var(--accf)!important;color:var(--accfi);font-weight:900}
+.mx.a2 td.c b.d2{color:var(--ink);font-weight:700;opacity:.85}
+.mx.a2 td.c b.d1{color:var(--sub);font-weight:500;opacity:.55}
+.mx.a2 td.c b.d0{color:var(--sub);opacity:.5}
+.h3r{display:flex;align-items:center;gap:6px;margin:6px 0 10px}
+.h3r .rad{margin:0;flex:none}.h3r .rad svg{width:170px;height:152px}
+.h3c{flex:1;min-width:0;display:grid;gap:8px}
+.h3c b{display:block;font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.h3c .a b{font-size:26px}.h3c b i{font-style:normal;font-size:14px;color:var(--sub);margin:0 2px;letter-spacing:0}
+.h3c b .ga{font-style:normal;color:var(--acc)}
+.h3c small{display:block;margin-top:3px;font-size:10.5px;color:var(--sub);font-weight:700}
+.h3c .j{font-size:11px;color:var(--sub);line-height:1.4}.h3c .j b{display:inline;white-space:nowrap;font-size:12px;color:var(--ink);letter-spacing:0}
+.box.c2b{padding:2px 12px}
+.c2{padding:8px 0 9px;border-top:1px solid var(--line)}.c2:first-child{border-top:0}
+.c2 .ch{display:flex;align-items:center;gap:8px}
+.c2 .ch .en{font-size:10.5px;color:var(--ink)}.c2 .ch small{font-size:10.5px;color:var(--sub)}
+.gt{font-style:normal;flex:none;width:22px;height:22px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px}
+.gt.d3{background:var(--accf);color:var(--accfi);font-weight:900}
+.gt.d2{background:color-mix(in srgb,var(--sub) 22%,transparent);color:var(--ink);font-weight:700}
+.gt.d1{box-shadow:inset 0 0 0 1px var(--line);color:var(--sub);font-weight:500;opacity:.75}
+.gt.d0{box-shadow:inset 0 0 0 1px var(--line);color:var(--sub);opacity:.6}
+.c2 .cw{margin-top:5px;font-size:13.5px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.c2.op .cw{display:block}
+.h3c .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
+.h3c .two b{font-size:31px}.h3c .two b i{font-size:13px}.h3c .two small{font-size:9.5px;line-height:1.35;white-space:nowrap}
+.h3c .ex{font-size:10px;line-height:1.5;color:var(--sub)}
+.h3c .ex em{font-style:normal;font-weight:800;font-size:10px;border-radius:999px;padding:1px 7px;margin-right:5px;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);white-space:nowrap}
+.h3c .ex em.jk{background:var(--accf);color:var(--accfi);box-shadow:none}
+.gt.jg{background:var(--accf);color:var(--accfi);font-weight:900;font-size:11.5px}
+.sayj{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.6;color:var(--sub)}
+.sayj b{display:inline-block;font-size:10.5px;color:var(--accfi);background:var(--accf);border-radius:999px;padding:1px 8px;margin-right:7px;font-weight:800}
+.hb{flex:none;display:flex;gap:4px;align-items:center}
+.top .wrap{gap:8px}.top .ttl{white-space:nowrap}
+.hb a,.hb button{display:inline-flex;align-items:center;height:30px;padding:0 8px;border-radius:999px;border:1px solid var(--line);background:var(--s1);font-size:11.5px;font-weight:800;color:var(--ink);text-decoration:none;white-space:nowrap}
+.hb button:disabled{opacity:.55}
+.thm{display:flex;align-items:center;gap:10px;margin-top:18px;font-size:12px;color:var(--sub)}.thm .seg{flex:1;margin:0}.thm .seg button{font-size:12px;padding:7px 2px}
+.rtabs{padding:0 0 8px}.top .rtabs .wrap{display:block;min-height:0}.rtabs .seg button{padding:7px 4px}
+.rail{top:var(--rtop,50px)}
+section{scroll-margin-top:calc(var(--rtop,50px) + 56px)}
+.sn .fo{margin-top:8px}
+.smeta{font-size:12px;color:var(--sub);padding:10px 16px 0;line-height:1.5}.smeta b{color:var(--ink);font-size:14px;margin-right:6px}
+.sbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 16px 8px;font-size:11.5px;color:var(--sub)}
+.sbar button{border:1px solid var(--line);background:var(--s1);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;color:var(--sub)}
+.sbar button.on{background:var(--accf);color:var(--accfi);border-color:var(--accf)}
+.tsc{overflow-x:auto;-webkit-overflow-scrolling:touch;background:var(--s1);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+table.st{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%}
+.st th,.st td{border-bottom:1px solid var(--line);padding:7px 8px;font-size:12.5px;white-space:nowrap;text-align:center;vertical-align:middle}
+.st th{font-size:10.5px;color:var(--sub);font-weight:700;background:var(--s2);position:sticky;top:0;z-index:2;letter-spacing:.04em}
+.st .fx{position:sticky;left:0;z-index:1;background:var(--s1);text-align:left;box-shadow:1px 0 0 var(--line);width:138px;min-width:138px;max-width:138px;white-space:normal;cursor:pointer}
+.st th.fx{z-index:3;background:var(--s2)}
+.st .fx .a{display:flex;gap:6px;align-items:flex-start}.st .fx b{font-size:13px;font-weight:800;line-height:1.3;word-break:break-all}
+.st .fx small{display:block;font-size:10.5px;color:var(--sub);margin-top:3px;line-height:1.4}
+.st .fx em,.od2 em{display:inline-block;font-style:normal;font-size:9.5px;font-weight:800;border-radius:999px;padding:0 6px;margin-top:3px;white-space:nowrap;color:var(--accfi);background:var(--accf)}
+.st .fx em.ai,.od2 em.ai{color:var(--ink);background:none;box-shadow:inset 0 0 0 1px var(--line)}
+.st tr.jk .fx{box-shadow:1px 0 0 var(--line),inset 3px 0 0 var(--lime)}
+.st td.v{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}.st td.v small{display:block;font-size:10px;font-weight:600;color:var(--sub)}
+.st td.qa{color:var(--acc);font-weight:800}
+.st td.run{text-align:left;border-left:1px solid var(--line);min-width:118px;font-size:11px;color:var(--sub);line-height:1.45}
+.st td.run b{font-size:18px;font-weight:800;color:var(--ink);margin-right:3px;font-variant-numeric:tabular-nums}
+.st td.run.w b{color:var(--gold)}.st td.run.p b{color:var(--acc)}.st td.run i{font-style:normal;display:block}
+.st .dn{gap:2px}.st .dn i{width:17px;height:17px;font-size:10.5px;border-radius:5px}
+.pc{display:inline-block;font-size:10px;font-weight:800;border-radius:4px;padding:0 4px;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink)}.pc.hot{color:var(--neg)}.pc.cool{color:#2a66cf}
+.sn{padding:0 16px}
+table.od2{border-collapse:collapse;width:100%}
+.od2 td,.od2 th{border-bottom:1px solid var(--line);padding:8px 6px;font-size:13px;text-align:right;white-space:nowrap}
+.od2 th{font-size:10.5px;color:var(--sub);font-weight:700;padding:4px 6px}.od2 th button{font-size:10.5px;font-weight:700;color:var(--sub);padding:6px 2px}.od2 th button.on{color:var(--acc);text-decoration:underline;text-underline-offset:3px}
+.od2 td:first-child,.od2 th:first-child{text-align:left;white-space:normal}
+.od2 .a{display:flex;gap:7px;align-items:center}.od2 .a button{font-weight:700;text-align:left;word-break:break-all;line-height:1.3;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;color:var(--ink)}
+.od2 td.v{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}.od2 td.v small{display:block;font-size:10px;font-weight:600;color:var(--sub)}.od2 .a>div{min-width:0}.od2 td:first-child{width:46%}
+.od2 tr.ax td{background:var(--s2)}.od2 tbody tr{cursor:pointer}
+.od2 .up{color:var(--acc);font-weight:700;font-size:11.5px}.od2 .dw{color:var(--sub);font-size:11.5px}
+.stabs{display:none}
+.rc.sel{outline:2px solid var(--lime);outline-offset:-2px}
+@media (min-width:1024px){
+  body.pcr{padding-bottom:0;height:100vh;overflow:hidden}
+  body.pcr #app{height:100vh;display:flex;flex-direction:column;min-width:0}
+  body.pcr #app>.top{position:static;flex:none;border-bottom:1px solid var(--line)}
+  body.pcr #app>.top .wrap{max-width:none;padding:0 20px}
+  body.pcr .split{flex:1;min-height:0;display:grid;grid-template-columns:minmax(380px,520px) minmax(0,1fr)}
+  body.pcr .colY{overflow-y:auto;padding-bottom:120px;min-width:0}
+  body.pcr .colS{display:flex;flex-direction:column;min-height:0;min-width:0;border-left:1px solid var(--line);background:var(--s2)}
+  body.pcr .stabs{display:block;flex:none;padding:10px 16px 0}.stabs .seg button{padding:7px 4px}
+  body.pcr .sideb{flex:1;min-height:0;overflow-y:auto;padding-bottom:110px}
+  body.pcr .sideb.ks{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
+  body.pcr .sideb.ks .tsc{flex:1;min-height:0;overflow:auto}
+  body.pcr .sideb.ks .sn{flex:none;padding-bottom:8px;max-height:34vh;overflow-y:auto}
+  body.pcr section{scroll-margin-top:56px}
+  body.pcr .rail{top:0}
+  body.pcr .back{display:flex}
+  body.pcr .foot .in{margin:0 auto 0 20px}
+}
+@media (min-width:1280px){
+  body.pc3{display:grid;grid-template-columns:316px minmax(0,1fr)}
+  body.pc3 .split{grid-template-columns:minmax(380px,460px) minmax(0,1fr)}
+  body.pc3 #colH .wrap{padding:0 12px}
+  body.pc3 #colH{height:100vh;overflow-y:auto;border-right:1px solid var(--line);padding-bottom:110px}
+  body.pc3 .back{display:none}
+  body.pc3 .foot .in{margin-left:336px}
+}
+.pk{display:inline-flex;align-items:center;font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 9px;color:var(--sub);box-shadow:inset 0 0 0 1px var(--line);white-space:nowrap;cursor:pointer;line-height:1.6}
+.pk.on{background:var(--gold);color:var(--goldf);box-shadow:none}
+.rc .mt2 .pk{float:right;margin-left:8px}.rc .hd1 .pk{margin-left:6px}
+.pkb .mm{color:var(--sub);font-size:12px}
+.pkr{display:flex;gap:8px;align-items:center;margin:8px 0 2px}.pkr .pk{font-size:12px;padding:5px 12px;flex:none}
+.pkr input{flex:1;min-width:0;font:inherit;font-size:16px;padding:6px 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--s1);color:var(--ink)}.pkr input:focus{outline:0;border-color:var(--acc)}
+.sbar.fl{padding:10px 0 0}.sbar.fl button.on{background:var(--accf);color:var(--accfi)}
+.seg.sm{margin:4px 0 12px}.seg.sm button{padding:7px 4px;font-size:12.5px}
+.hcs{display:flex;flex-wrap:wrap;gap:6px}.hc{display:inline-flex;gap:6px;align-items:center;text-align:left;font-size:12.5px;font-weight:700;line-height:1.3;background:var(--s2);border:1px solid var(--line);border-radius:10px;padding:3px 9px 3px 3px;color:var(--ink)}
+.hc .no{width:22px;height:22px;font-size:12px;border-radius:6px}
+.sfc{padding:12px 14px;margin-top:10px}.sfc .sft{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.sfc .sft b{font-size:15px}.sfc .sft span{font-size:12px;color:var(--sub)}
+.sfc .lb{font-size:11px;font-weight:800;color:var(--sub);margin:10px 0 5px}.sfc .btn{margin-top:10px;padding:8px 14px;font-size:13px}
+.sfc .lo{color:var(--neg);font-weight:700}
+.okp .sbar{padding:8px 0}.okp .ocs{margin:6px 0}.okp .ocs .no b{position:absolute}.okp .pv{font-size:12px;color:var(--sub);line-height:1.6;margin:8px 0;word-break:break-all}
+.mx th button{font:inherit;color:inherit;font-weight:inherit;letter-spacing:inherit;padding:4px 2px;border-radius:6px}.mx th button.on{background:var(--accf);color:var(--accfi)}
+.rail.r5 i{display:none}.rail.r5 button{font-size:12px;padding:7px 0}
+.sb{display:flex;gap:10px;width:100%;padding:10px 0;border-top:1px solid var(--line);align-items:center}.sb:first-child{border-top:0}
+.sb .bd{flex:1;min-width:0}.sb .nm{font-weight:800;font-size:15px;line-height:1.3;word-break:break-all}
+.sb .nm em{font-style:normal;font-size:10px;font-weight:800;color:var(--accfi);background:var(--accf);border-radius:999px;padding:1px 7px;margin-left:6px;white-space:nowrap;vertical-align:middle}
+.sb .mt{font-size:11.5px;color:var(--sub);line-height:1.5;margin-top:2px}
+.sb .od{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.sb .od b{font-size:16px;font-weight:800;line-height:1.1}.sb .od small{font-size:10.5px;color:var(--sub)}
+.sb .dn{margin-top:2px;gap:2px}.sb .dn i{width:17px;height:17px;font-size:10.5px;border-radius:5px}
+.or{display:flex;gap:8px;width:100%;padding:8px 0;border-top:1px solid var(--line);align-items:center;font-size:14px}.or:first-child{border-top:0}
+.or .pp{flex:none;width:20px;text-align:right;color:var(--sub);font-size:12px;font-weight:700}
+.or .pr{flex:none;display:flex;align-items:center;gap:3px;color:var(--sub);font-size:12px}
+.or .nm{flex:1;min-width:0;font-weight:700;word-break:break-all;line-height:1.3}
+.or .mv{flex:none;font-size:11px;color:var(--sub);white-space:nowrap}.or .mv.dw{color:var(--acc);font-weight:700}
+.or em{flex:none;font-style:normal;font-size:10px;font-weight:800;color:var(--accfi);background:var(--accf);border-radius:999px;padding:1px 7px;white-space:nowrap}
+.or b{flex:none;min-width:46px;text-align:right;font-size:15px;font-weight:800}
+.ocs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.ocs .no{width:32px;height:32px;font-size:14px;opacity:.5}.ocs .no.on{opacity:1;box-shadow:0 0 0 3px var(--glow),0 0 0 1.5px var(--acc)}
+.rn{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.rn .a{flex:none;width:78px}.rn .a b{display:block;font-size:16px}.rn small{display:block;font-size:11px;color:var(--sub);line-height:1.5}.rn .b{flex:1;min-width:0;font-size:13px;line-height:1.5}
+.su{display:flex;flex-direction:column;gap:10px;margin-top:14px}.su input{font:inherit;font-size:16px;padding:11px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--s1);color:var(--ink)}
+.lnk.sm{padding:10px 16px;font-size:13px;font-weight:700}
+.zr{display:flex;gap:8px;width:100%;padding:9px 0;border-top:1px solid var(--line);align-items:baseline;font-size:13.5px;text-align:left}
+.zr .pl{flex:none;min-width:54px;color:var(--sub);font-size:12px;font-weight:700}.zr b{flex:1;min-width:0}.zr small{flex:none;color:var(--sub);font-size:11.5px}
+.chk{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0}
+.chk span{display:inline-flex;align-items:center;gap:3px;border:1px solid var(--line);border-radius:999px;padding:3px 9px}.chk b{font-size:11px;color:var(--sub);margin-left:4px}
+.chres{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:10px;font-size:13.5px;font-weight:700}
+.chres span{display:inline-flex;align-items:center;gap:5px}.chres small{color:var(--sub);font-weight:700}
+</style>
+</head>
+<body>
+<div id="colH" hidden></div>
+<div id="app"><div class="load">読み込み中</div></div>
+<div id="foot"></div>
+<div id="sheet"></div><div id="answ" hidden></div>
+<script>
+"use strict";
+/* ===== D.E.R.B.Y. V8 ビューア =====
+   読む物（00_published/ の下）：TODAY.json・p2/index.json・p2/<rid>.json・p2/v8_<rid>.json（V8 の読み）・p2/tj_<rid>.json（V7 の当日の読み）・
+   p2/kz_<rid>.json（前夜の考察）・p2/um_<rid>.json（馬連オッズ）・chihou/CHIHOU.json（地方重賞）。
+   V8 の読みが無い鞍は tj → kz の順で読み、診断なしの形で出す。前の画面（V7.30.0）は v7.html に残してある */
+const VER="8.0.0";   /* ★version_check.py が読む形（Vを付けない）。版の正の1つ */
+const QS=new URLSearchParams(location.search), DAY=QS.get("d");      /* ?d=<フォルダ>＝確かめ用。別の置き場に置いた配信物を読む */
+const PUB="00_published/";
+const KATA=QS.get("kata")||"";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const yen=v=>Number(v||0).toLocaleString();
+const lsGet=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
+const lsSet=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
+/* 配信物の読み込み（前の画面と同じ順：同階層 → ../ → private リポジトリをトークンで）。読めた場所を覚えて、次からはそこだけ見る */
+function applyTheme(t){ const r=document.documentElement; if(t==="light"||t==="dark") r.setAttribute("data-theme",t); else r.removeAttribute("data-theme"); }
+function setTheme(t){ if(t) lsSet("derby_theme",t); else { try{ localStorage.removeItem("derby_theme"); }catch(e){} } applyTheme(t); render(true); }
+applyTheme(lsGet("derby_theme"));
+let PRE=null;
+async function fetchDoc(path){ const q=(path.includes("?")?"&":"?")+"_="+Date.now();
+  if(DAY){ const r=await fetch(`${DAY}/${path.slice(PUB.length)}${q}`,{cache:"no-store"}); if(!r.ok) throw new Error(path); return r.text(); }
+  for(const pre of PRE==null?["","../"]:PRE==="api"?[]:[PRE]){ try{ const r=await fetch(pre+path+q,{cache:"no-store"}); if(r.ok){ PRE=pre; return await r.text(); } }catch(e){} }
+  if(PRE!=null&&PRE!=="api") throw new Error(path);
+  const repo=lsGet("kv_repo"), token=lsGet("kv_token"); if(!repo||!token) throw new Error("NOSETUP");
+  const r=await fetch(`https://api.github.com/repos/${repo}/contents/${encodeURI(path)}`,{headers:{"Accept":"application/vnd.github.raw+json","Authorization":`Bearer ${token}`,"X-GitHub-Api-Version":"2022-11-28"},cache:"no-store"});
+  if(!r.ok) throw new Error(path+" HTTP "+r.status); PRE="api"; return r.text(); }
+const getJ=async u=>JSON.parse(await fetchDoc(u));
+const tryJ=async u=>{ try{ return await getJ(u); }catch(e){ return null; } };
+
+let TODAY=null, IDX=null, MIDX={rids:[]}, HOMEGEN=null;
+const YOMI={}, PACK={}, UMR={}, NEWV={};
+const UI={sort:"omo", tk:{}, jm:{}, bud:{}, off:{}, fold:{}, kata:{}, oj:{}};
+const SFR={};
+
+/* ---- 端末に残す物（自分の軸・買った記録）。書式は 07_viewer/index.html と同じ＝kaime_ingest.py が読む ---- */
+const LS_J="derby_jiku", LS_L="derby_kaime";
+let JIKU={}, LOG=[]; try{ JIKU=JSON.parse(lsGet(LS_J)||"{}")||{}; }catch(e){ JIKU={}; } try{ LOG=JSON.parse(lsGet(LS_L)||"[]")||[]; }catch(e){ LOG=[]; }
+const saveJ=()=>{ Object.keys(JIKU).sort().slice(0,-8).forEach(k=>delete JIKU[k]); lsSet(LS_J,JSON.stringify(JIKU)); }, saveL=()=>lsSet(LS_L,JSON.stringify(LOG));
+
+/* ---- 展開の色分け ---- */
+const tcls=(t,i)=>{ const s=t&&t.ichi; if(!s) return ["t-koui","t-oi","t-sashi","t-mae"][i||0]; return /逃|前/.test(s)?"t-mae":/好位|先/.test(s)?"t-koui":/追/.test(s)?"t-oi":/差|中/.test(s)?"t-sashi":"t-hoka"; };
+const tl=t=>t.ichi||t.label||"";
+
+/* ---- 読みを V8 の形にそろえる ---- */
+const K5=["力","状態","条件","陣営","前走"], DV={強:3,中:2,弱:1,不明:0};
+function zuFromPos(pos){ const z={逃げ:[],好位:[],中位:[],後方:[]}; (pos||[]).forEach(p=>{ const k=p.p==="中団"?"中位":p.p; (z[k]||z["中位"]).push(+p.num); }); return z; }
+function norm(d,src){ if(!d) return null;
+  const race=d.race||{}, B=d.betsu||null, hs={}, H=n=>hs[+n]||(hs[+n]={num:+n});
+  (d.horses||[]).forEach(h=>{ hs[+h.num]={...h}; });
+  Object.keys(d.fuda||{}).forEach(n=>{ H(n).fuda=d.fuda[n]; });      /* 読みのセッションの形＝fuda{馬番:[{k,dan,why}]} */
+  Object.values(hs).forEach(h=>{ if(h.fuda) h.fuda=h.fuda.map(f=>({k:f.k, why:f.why||"", dan:f.dan||(f.muki==="-"?"弱":f.tsuyosa)||"中", jun:+f.jun||null})); });
+  let zu, lanes;
+  if(B){ lanes=["上位","中位","下位"]; zu={上位:[],中位:[],下位:[]};      /* V7 の2歳の別枠＝展開でなく力の段に置く */
+    (B.chikara||[]).forEach(x=>{ (zu[x.dan]||zu["下位"]).push(+x.num); const h=H(x.num); if(!h.text) h.text=x.why; h.dan=x.dan; h.zairyo=(B.zairyo||{})[x.num]||null; h.hikken=(B.hikken||[]).includes(+x.num); }); }
+  else { lanes=["逃げ","好位","中位","後方"]; zu=race.tenkai_zu||d.tenkai_zu||zuFromPos(d.pos); }
+  (d.pos||[]).forEach(p=>{ if(p.kawari&&p.kawari!=="なし"){ const h=H(p.num); h.kawari=p.kawari; h.kawariWhy=p.why||""; } });
+  const kw=race.kawatta||d.kawatta||(Array.isArray(d.mae_diff)?d.mae_diff.map(x=>({shu:"読み",num:[],text:String(x)})):[]);
+  const diag=Object.values(hs).some(h=>(h.fuda||[]).some(f=>K5.includes(f.k)));
+  return { src, v8:src==="v8"||d.v===8, diag, mihon:!!d.mihon, betsu:B, lanes, kind:d.kind||(src==="kz"?"前夜":"当日"), gen:d.generated_at||"",
+    zu, an:d.tenkai_an||[], hoka:d.hoka, jiku:(d.jiku||[]).map(x=>+x.num), jikuObj:d.jiku||[], shoubu:d.shoubu||null,
+    yowai:d.yowai||"", wakareme:race.wakareme||d.wakareme||null, kawatta:kw, omoshiro:race.omoshiro||d.omoshiro||null,
+    kaime:(d.kaime||[]).map(k=>({...k,kumi:k.kumi.map(Number)})), kaimeAn:d.kaime_an||[], hs, hana:d.hana||null, jouni:d.jouni||[], soto:d.soto||[], zairyoOk:d.zairyo&&!Array.isArray(d.zairyo)?d.zairyo:null,
+    jijitsu:d.jijitsu||[], abunai:d.abunai||[], hiroeru:d.hiroeru||[], suji:d.suji||d.tenkai||"", head:d.head||"", ichiWhy:d.ichi_why||"" };
+}
+/* p2/v8_index.json={rids:[…]} があれば、載っている鞍だけ V8 の読みを取りに行く（無ければ鞍ごとに確かめる）。
+   開催日より前（前夜）は当日の読み tj がまだ無いので取りに行かない */
+let V8IDX, V8P=null;      /* V8P＝取りに行っている最中の約束（ホームで全鞍が同時に聞いても1回で済ませる） */
+const ymd=()=>{ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+async function fetchYomi(rid){
+  if(V8IDX===undefined){ V8P=V8P||tryJ(`${PUB}p2/v8_index.json`); const i=await V8P; if(V8IDX===undefined) V8IDX=i; }
+  const v8=(!V8IDX||(V8IDX.rids||[]).map(String).includes(String(rid)))?await tryJ(`${PUB}p2/v8_${rid}.json`):null;
+  if(v8&&(v8.tenkai_an||v8.fuda)) return norm(v8,"v8");      /* V8 の読みは1本で完結している（展開も買い目も入っている）ので、V7 の読みと混ぜない */
+  let base=TODAY&&TODAY.date>ymd()?null:await tryJ(`${PUB}p2/tj_${rid}.json`), src="tj";
+  if(!base){ base=await tryJ(`${PUB}p2/kz_${rid}.json`); src="kz"; }
+  return base?norm(base,src):null; }
+async function loadYomi(rid,force){ if(YOMI[rid]&&!force) return YOMI[rid]; const y=await fetchYomi(rid); if(y) YOMI[rid]=y; return y; }
+
+/* ---- 小さい部品 ---- */
+const hOf=(rid,n)=>((PACK[rid]||{}).horses||[]).find(h=>+h.num===+n)||{};
+const wakuOf=(rid,n)=>hOf(rid,n).waku||1;
+const no=(rid,n)=>`<span class="no w${wakuOf(rid,n)}">${n}</span>`;
+const danOf=(h,k)=>{ const x=((h||{}).fuda||[]).find(a=>a.k===k); return x?x.dan:"不明"; };
+const dscore=h=>K5.reduce((t,k)=>t+({強:2,中:1,弱:0,不明:.5}[danOf(h,k)]),0);
+/* 診断の見せ方の案。1＝今の版（漢字と五角形）／2＝点と横棒／3＝輪と棒の高さ。段階（強・中・弱）を 3・2・1 に直すだけで、細かい点は作らない。材料が無い項目は点に数えない */
+let AN=Math.min(3,Math.max(1,+QS.get("an")||2));      /* 本線は 2（五角形＋英字の見出し＋順位と A・B・C）。1＝漢字の版／3＝輪の版 は見比べ用 */
+/* 英字の見出しと段階の字。語は利用者に確認中なので、差し替えはここ1か所 */
+const KE={力:"ABILITY",状態:"CONDITION",条件:"APTITUDE",陣営:"STABLE",前走:"LAST RUN"};
+const KS={力:"ABL",状態:"CND",条件:"APT",陣営:"STB",前走:"LST"};
+const DG={3:"A",2:"B",1:"C",0:"–"}, gOf=(h,k)=>DG[DV[danOf(h,k)]||0], nA=h=>K5.filter(k=>danOf(h,k)==="強").length;
+const pts=h=>{ let s=0,n=0; K5.forEach(k=>{ const d=DV[danOf(h,k)]||0; if(d){ s+=d; n++; } }); return {s,n,max:n*3}; };
+function setAn(n){ AN=n; const u=new URLSearchParams(location.search); u.set("an",n); history.replaceState(null,"",`?${u}${location.hash}`); drawAn(); render(true); }
+function drawAn(){ const e=$("answ"); if(!QS.has("an")) return; e.hidden=false; e.innerHTML=`<span>案</span>${[1,2,3].map(i=>`<button class="${i===AN?"on":""}" onclick="setAn(${i})">${i}</button>`).join("")}`; }
+function dlegOf(){ if(AN===1) return dleg; const en=`<span class="od">左から ${K5.map(k=>`<span class="en">${KE[k]}</span>`).join(" / ")}<br>${K5.join("・")} の順</span>`;
+  if(AN===2) return `<div class="dleg"><span class="dn"><i class="d3">A</i><i class="d2">B</i><i class="d1">C</i></span>A が上<span class="dn"><i class="d0">–</i></span>材料なし${en}</div>`;
+  return `<div class="dleg"><span class="eq"><i class="d3"></i></span>高い<span class="eq"><i class="d2"></i></span>ふつう<span class="eq"><i class="d1"></i></span>低い<span class="eq"><i class="d0"></i></span>材料なし${en}</div>`; }
+/* 案2：合計の点（材料のある項目だけで数える）と横棒 */
+/* 案2：意味のある数字を前に出す。大きい数字＝3着内に入る見込み（今の HS の値を仮に使う）。力・状態・条件＝出走馬で何番目か。陣営・前走は段階だけ（数字を作らない）。
+   順位は読みの配信物の fuda[].jun を使う。無い間は見本の値（段階→今の HS の順に並べた仮の順位）で、画面に「見本」と出す */
+const KJ=["力","状態"], ridOfY=y=>Object.keys(YOMI).find(k=>YOMI[k]===y), nH=rid=>((PACK[rid]||{}).horses||[]).length;      /* 順位が付くのは 力 と 状態 だけ */
+function junOf(rid,n,k){ const y=YOMI[rid]; if(!y||!KJ.includes(k)||!PACK[rid]) return null; const f=((y.hs[n]||{}).fuda||[]).find(a=>a.k===k); if(!f||!DV[f.dan]) return null; if(f.jun) return +f.jun;
+  if(y.junAru==null) y.junAru=Object.values(y.hs).some(h=>(h.fuda||[]).some(a=>a.jun)); if(y.junAru) return null;      /* 配信物に順位がある鞍では、無い馬に見本の値を作らない */
+  y._jun=y._jun||{}; if(!y._jun[k]){ y._jun[k]={}; y.junMihon=true;
+    PACK[rid].horses.map(h=>+h.num).filter(m=>DV[danOf(y.hs[m],k)]).sort((a,b)=>DV[danOf(y.hs[b],k)]-DV[danOf(y.hs[a],k)]||(hOf(rid,b).hs||0)-(hOf(rid,a).hs||0)||a-b).forEach((m,i)=>y._jun[k][m]=i+1); }
+  return y._jun[k][n]||null; }
+const hsOf=(rid,n)=>{ const v=hOf(rid,n).hs; return v==null?null:Math.round(v); };
+function score(h,rid,n){ const N=nH(rid), top=K5.filter(k=>danOf(h,k)==="強").length, known=K5.filter(k=>DV[danOf(h,k)]).length, hs=hsOf(rid,n);
+  return `<div class="sc"><div class="tot"><b>${hs==null?"–":hs}</b><span>%</span><small class="en">TOP 3</small><small>3着内に入る見込み</small><div class="stc en">STRONG <b>${top}</b>/${known}</div></div><div class="hbs">${K5.map(k=>{ const d=DV[danOf(h,k)]||0, j=junOf(rid,n,k);
+    return KJ.includes(k)&&j?`<div class="hbr r2"><em class="en">${KE[k]}</em><div class="rkb d${d}"><i style="left:${N>1?((j-1)/(N-1)*100).toFixed(1):0}%"></i></div><b>${j}<small>/${N}</small></b></div>`
+      :`<div class="hbr r2"><em class="en">${KE[k]}</em><div class="hb d${d}"><i></i><i></i><i></i></div><b>${d?"":"–"}</b></div>`; }).join("")}</div></div>${YOMI[rid].junMihon?`<div class="note" style="text-align:center">順位は見本の値。見込みは今の HS の値</div>`:""}`; }
+/* 案3：5つの弧の輪。太く明るい＝高い／細い＝ふつう／赤く細い＝低い／点線＝材料なし。中の数字は高い項目の数 */
+function ring(h){ const cx=130, cy=116, r=66, top=K5.filter(k=>danOf(h,k)==="強").length, P=(a,rr)=>[cx+rr*Math.cos(a),cy+rr*Math.sin(a)].map(v=>v.toFixed(1));
+  const W={3:15,2:8,1:4,0:1.5}, C={3:"var(--acc)",2:"color-mix(in srgb,var(--sub) 70%,transparent)",1:"var(--neg)",0:"var(--sub)"};
+  return `<div class="rg"><svg viewBox="0 0 260 232" role="img" aria-label="${K5.map(k=>k+danOf(h,k)).join("・")}">
+    ${K5.map((k,i)=>{ const d=DV[danOf(h,k)]||0, mid=-Math.PI/2+i*2*Math.PI/5, g=.13, a0=mid-Math.PI/5+g, a1=mid+Math.PI/5-g, [x0,y0]=P(a0,r), [x1,y1]=P(a1,r), [lx,ly]=P(mid,r+31);
+      return `<path d="M${x0} ${y0} A${r} ${r} 0 0 1 ${x1} ${y1}" fill="none" stroke="var(--line)" stroke-width="15" stroke-linecap="round" opacity="${d?.55:0}"/><path d="M${x0} ${y0} A${r} ${r} 0 0 1 ${x1} ${y1}" fill="none" stroke="${C[d]}" stroke-width="${W[d]}" stroke-linecap="round" ${d?"":`stroke-dasharray="1 7"`}/><text x="${lx}" y="${(+ly+4).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" letter-spacing="1" fill="${d===3?"var(--ink)":"var(--sub)"}">${KE[k]}</text>`; }).join("")}
+    <text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="58" font-weight="800" fill="var(--ink)" letter-spacing="-2">${top}</text>
+    <text x="${cx}" y="${cy+34}" text-anchor="middle" font-size="10" font-weight="800" letter-spacing="1.6" fill="var(--sub)">STRONG / 5</text>
+  </svg></div>`; }
+function frow(k,x,d,rid,n){ if(AN===2){ const j=junOf(rid,n,k);      /* 本線：字の札＋見出し、順位は小さく日本語で。理由は2行まで、押すと全部 */
+    return `<div class="c2" onclick="this.classList.toggle('op')"><div class="ch"><i class="gt d${d}">${DG[d]}</i><span class="en">${KE[k]}</span><small>${k}${j?`・${nH(rid)}頭中${j}番目`:""}</small></div><div class="cw">${esc(x.why)}</div></div>`; }
+  return `<div class="fr fe"><div class="l"><span class="en">${KE[k]}</span><small>${k}</small><span class="dt d${d}"><i></i><i></i><i></i></span></div><div class="w">${esc(x.why)}</div></div>`; }
+/* 本線の馬の段の顔：小さい五角形を左、右に数字。1つ目＝3着内の見込み（馬そのもの）。2つ目＝展開との重なり（この馬の名前が挙がった展開の確度の合計。V7.24.0 と同じ数え方。軸かどうかとは別）。
+   読みが挙げていない馬と別枠の鞍は2つ目を出さない。役割（軸／相手）は鞍ごとの jiku・aite から。展開ごとの役割は配信物に無い */
+function hero3(h,rid,n,jn){ const y=YOMI[rid], hs=hsOf(rid,n), ts=y.an.filter(t=>(t.uma||[]).some(x=>+x.num===n)), sum=ts.reduce((t,a)=>t+(+a.kakudo||0),0);
+  const jk=y.jiku.includes(n), role=jk?"軸として":"相手として";
+  return `<div class="h3r">${radar(h,rid,n)}<div class="h3c"><div class="two"><div><b>${hs==null?"–":hs}${hs==null?"":"<i>%</i>"}</b><small>3着内の見込み</small></div>${!y.betsu&&ts.length?`<div><b>${sum}<i>%</i></b><small>展開との重なり</small></div>`:""}</div>
+    ${y.betsu?"":ts.length?`<div class="ex"><em class="${jk?"jk":""}">${role}</em>${y.an.length}つの展開のうち ${ts.map(t=>esc(t.name)).join("・")} に挙がった。右の数はその確度の合計で、軸かどうかとは別</div>`:`<div class="ex">読みが挙げた馬の外</div>`}
+    ${jn>=0?`<div class="j">診断で <b>${jn+1}番目</b>／${nH(rid)}頭</div>`:""}</div></div>`; }
+/* 本線の馬の段の下の帯：3着内に入る見込み（今の HS の値を仮に使う）と、A の項目の数 */
+function hero2(h,rid,n){ const hs=hsOf(rid,n);
+  return `<div class="h2r"><div><b>${hs==null?"–":hs}<i>%</i></b><small>3着内に入る見込み</small></div><div><b><em class="ga">A</em><i>×</i>${nA(h)}</b><small>A の項目の数</small></div></div>${YOMI[rid].junMihon?`<div class="note" style="text-align:center">順位は見本の値</div>`:""}`; }
+/* 診断の帯＝力・状態・条件・陣営・前走 の5つを1文字ずつ。濃い＝強／薄い＝中／赤い枠＝弱／細い枠＝不明 */
+function strip(y,n,big){ const h=y.hs[n]; if(!y.diag||!h||!h.fuda) return "";
+  const lab=K5.map(k=>k+danOf(h,k)).join("・"), dv=k=>DV[danOf(h,k)]||0;
+  if(AN===2){ const rid=ridOfY(y), hs=hsOf(rid,n); return `<span class="dn ${big?"big":""}" aria-label="${lab}">${K5.map(k=>`<i class="d${dv(k)}">${DG[dv(k)]}</i>`).join("")}${big&&hs!=null?`<b class="tt">${hs}<small>%</small></b>`:""}</span>`; }
+  if(AN===3) return `<span class="eq ${big?"big":""}" aria-label="${lab}">${K5.map(k=>`<i class="d${dv(k)}"></i>`).join("")}</span>`;
+  return `<span class="dg ${big?"big":""}" aria-label="${K5.map(k=>k+danOf(h,k)).join("・")}">${K5.map(k=>`<i class="d${DV[danOf(h,k)]??0}">${k[0]}</i>`).join("")}</span>`; }
+const dleg=`<div class="dleg"><span class="dg"><i class="d3"></i></span>強<span class="dg"><i class="d2"></i></span>中<span class="dg"><i class="d1"></i></span>弱<span class="dg"><i class="d0"></i></span>不明<span class="od">左から 力・状態・条件・陣営・前走</span></div>`;
+function fds(y,n){ const h=y.hs[n]||{}, a=[];
+  if(h.dan) a.push(`<span class="fd ${h.dan==="上位"?"s3":h.dan==="中位"?"s2":"s1 gray"}">${esc(h.dan)}</span>`);
+  if(h.hikken) a.push(`<span class="fd s2">材料が揃う</span>`);
+  if(h.kawari) a.push(`<span class="fd s1 tj">いつもより${esc(h.kawari)}</span>`);
+  if(h.kehai) a.push(`<span class="fd s3 tj">気配 ${esc(h.kehai)}</span>`);
+  if(h.bataiju&&Math.abs(h.bataiju.zougen)>=10) a.push(`<span class="fd tj">馬体重 ${h.bataiju.zougen>0?"+":""}${h.bataiju.zougen}</span>`);
+  return a.length?`<div class="fds">${a.join("")}</div>`:""; }
+function bar(an,hoka,onSet,thin){ const seg=(w,c,t,off)=>`<i class="${c}${off?" off":""}" style="flex:${w} 0 0">${!thin&&w>=14?t:""}</i>`;
+  return `<div class="bar ${thin?"th":""}">${an.map((t,i)=>seg(+t.kakudo||0,tcls(t,i),`${esc(String(tl(t)).slice(0,6))} ${t.kakudo}`,onSet&&!onSet.has(i))).join("")}${hoka?seg(+hoka,"t-hoka","",!!onSet):""}</div>`; }
+const hm=t=>{ const m=String(t||"").match(/(\d+):(\d+)/); return m?(+m[1])*60+(+m[2]):null; };
+function minsTo(time){ const d=new Date(), today=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  if(!TODAY||TODAY.date>today) return null; if(TODAY.date<today) return -9999; return hm(time)-(d.getHours()*60+d.getMinutes()); }
+const cd=time=>{ const m=minsTo(time); return m==null?"":m<0?"発走済み":m<60?`あと${m}分`:""; };
+const hhmm=g=>{ const m=String(g||"").match(/T(\d\d:\d\d)/); return m?m[1]:String(g||""); };
+const fold=(key,sum,sub,html)=>`<details class="fo" ${UI.fold[key]?"open":""} ontoggle="UI.fold['${key}']=this.open"><summary>${sum}${sub?`<span>${sub}</span>`:""}</summary>${html}</details>`;
+/* 五角形の図（馬の段）。外側ほど強い */
+function radar(h,rid,n){ const en=AN===2, R=en?70:78, cx=115, cy=104, lv={強:1,中:.62,弱:.3,不明:.12}, pt=(i,r)=>{ const a=-Math.PI/2+i*2*Math.PI/5; return [cx+R*r*Math.cos(a),cy+R*r*Math.sin(a)]; };
+  const poly=r=>K5.map((k,i)=>pt(i,r).map(v=>v.toFixed(1)).join(",")).join(" ");
+  const val=K5.map((k,i)=>pt(i,lv[danOf(h,k)]).map(v=>v.toFixed(1)).join(",")).join(" ");
+  const col={強:"var(--acc)",中:"var(--sub)",弱:AN===2?"var(--line)":"var(--neg)",不明:"var(--sub)"};
+  return `<div class="rad"><svg viewBox="0 0 230 206" role="img" aria-label="${K5.map(k=>k+danOf(h,k)).join("・")}">
+    ${[1,.62,.3].map(r=>`<polygon points="${poly(r)}" fill="none" stroke="var(--line)" stroke-width="1"/>`).join("")}
+    ${K5.map((k,i)=>{ const [x,y]=pt(i,1); return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--line)" stroke-width="1"/>`; }).join("")}
+    <polygon points="${val}" fill="var(--glow)" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round"/>
+    ${K5.map((k,i)=>{ const [x,y]=pt(i,lv[danOf(h,k)]), d=danOf(h,k); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="${col[d]}" stroke="var(--bg)" stroke-width="2"/>`; }).join("")}
+    ${K5.map((k,i)=>{ const [x,y]=pt(i,en?1.3:1.24), d=danOf(h,k), jn=en?junOf(rid,n,k):null;
+      return en?`<text x="${x.toFixed(1)}" y="${(y-5).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="800" letter-spacing=".8" fill="var(--sub)">${KS[k]}</text><text x="${x.toFixed(1)}" y="${(y+15).toFixed(1)}" text-anchor="middle" font-size="20" font-weight="${d==="強"?900:d==="中"?700:500}" fill="${d==="強"?"var(--acc)":d==="中"?"var(--ink)":"var(--sub)"}" opacity="${d==="強"||d==="中"?1:.7}">${gOf(h,k)}</text>`
+        :`<text x="${x.toFixed(1)}" y="${(y-2).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ink)">${k}</text><text x="${x.toFixed(1)}" y="${(y+12).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="${col[d]}">${d}</text>`; }).join("")}
+  </svg></div>`; }
+
+/* ===== ホーム ===== */
+const KD={"展開に賭ける":3,"相手が割れる":2,"軸が堅い":1};
+function omoDan(r,y){ if(y&&y.omoshiro) return +y.omoshiro.dan||1; if(!y) return 0;
+  if(y.diag&&y.shoubu) return Math.min(3,(KD[y.shoubu.kata]||1)+(y.hiroeru.length||y.soto.length?1:0));      /* omoshiro が無い間の仮の並べ方 */
+  const v=v6r(r.place), top=y.an.length?Math.max(...y.an.map(t=>+t.kakudo||0)):60;
+  return (top<=40||(v.ooana||[]).length)?2:1; }
+const WD=["日","月","火","水","木","金","土"];
+const v6r=pl=>(((TODAY||{}).v6||{}).races||{})[pl]||{};
+const nowMin=()=>{ const d=new Date(); return d.getHours()*60+d.getMinutes(); };
+/* 当日の材料（前の画面のホームと同じ数字）。畳んで置く */
+function zairyo(){ const A=TODAY.alerts||[], O=TODAY.odds||{}, T=(O.tansho||[]).filter(t=>t.status!=="out"), C=(TODAY.chokyo||{}).a||[];
+  const rid=pl=>((IDX.races.find(r=>r.place===pl)||{}).race_id)||"";
+  const row=(x,tx)=>`<button class="zr" onclick="go('r=${rid(x.place)}')"><span class="pl">${esc(x.place)}R</span><b>${esc(x.num)} ${esc(x.name)}</b><small>${tx}</small></button>`;
+  const sec=(key,ttl,sub,arr,f)=>arr.length?fold("z"+key,ttl,`${arr.length}頭`,`<div class="note" style="margin:0 0 6px">${sub}</div>`+arr.map(x=>row(x,f(x))).join("")):"";
+  const mv=x=>`${esc(x.o0)}→${esc(x.o1)}倍`;
+  const AI=(TODAY.ai||[]).filter(r=>(r.uma||[]).length).map(r=>({place:r.place,num:r.uma[0].num,name:r.uma[0].name,r}));
+  const h=[AI.length?fold("zai","勝ち切る見込みが高い鞍",`${AI.length}鞍`,`<div class="note" style="margin:0 0 6px">物差しの評価で1頭が抜けている鞍。買えという印ではなく、見る材料。</div>`+AI.map(x=>row(x,esc(x.r.name||""))).join("")):"",
+    sec("al","大穴アラート","単勝20倍以上で、3着内の見込みが7番目以内、展開に合う馬。買えという印ではなく、見る材料。",A,x=>`見込み${esc(x.rank)}番目`),
+    sec("ta","単勝アラート","見込みは8番目以下だが、4〜6番人気で朝から支持が増えている馬。",T,mv),
+    sec("dn","単勝オッズが下がった馬","朝の値から大きく下がった（買われている）。",O.down||[],mv),
+    sec("up","単勝オッズが上がった馬","朝の値から大きく上がった（売れていない）。",O.up||[],mv),
+    sec("ck","調教の評価がいちばん上の馬","",C,x=>esc(x.tanpyo||""))].join("");
+  return h?`<h3>当日の材料<span>押すと開く</span></h3>${h}`:""; }
+
+/* ===== 地方重賞（V7.30.0 から）。データは chihou/CHIHOU.json の1つ。中央とは別に更新される。読めない時は入口の行が出ないだけ。オッズ・人気・払戻は出さない ===== */
+let CHI=null;
+const chDays=()=>((CHI||{}).days||[]).filter(d=>(d.races||[]).length);
+function chOff(date){ const m=String(date).split("-"), n=new Date(); return Math.round((new Date(+m[0],+m[1]-1,+m[2])-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/86400000); }
+const chMd=d=>String(d).slice(5).replace("-","/");
+const chWd=d=>{ const m=String(d).split("-"); return WD[new Date(+m[0],+m[1]-1,+m[2]).getDay()]; };
+/* 入口の1行：今日のこれから → 明日 → 今日の結果 → 昨日の結果 の順に1つだけ */
+function chLine(){ const D=chDays(), at=o=>D.find(d=>chOff(d.date)===o), t=at(0), nx=t&&t.races.filter(r=>!r.result&&(!r.time||hm(r.time)>=nowMin()));
+  const g=(d,rs)=>`${chMd(d.date)} ${esc(rs[0].venue)} ${esc(rs[0].name)}${rs.length>1?` ほか${rs.length-1}鞍`:""}${rs[0].time?` ${esc(rs[0].time)}`:""}`, dn=d=>`${chMd(d.date)} の結果 ${d.races.filter(r=>r.result).length}鞍`;
+  const s=nx&&nx.length?g(t,nx):at(1)?g(at(1),at(1).races):t?(t.races.some(r=>r.result)?dn(t):g(t,t.races)+" 発走済み"):at(-1)&&at(-1).races.some(r=>r.result)?dn(at(-1)):"";
+  return s?`<button class="lnk sm" style="margin:10px 0 2px" onclick="go('c=1')">地方重賞<span>${s}</span><i>›</i></button>`:""; }
+function chScreen(){ const D=chDays(), key=d=>{ const o=chOff(d.date); return o<0?1000-o:o; }, S=D.slice().sort((a,b)=>key(a)-key(b)), N=(CHI||{}).next||[];
+  const R=(d,r,first)=>{ const o=chOff(d.date), y=r.yomi, z=r.result, U=r.uma||{}, mn=r.time?hm(r.time)-nowMin():null;
+    const cno=n=>`<span class="no w${(U[n]||{}).waku||1}">${esc(n)}</span>`, nm=n=>esc((U[n]||{}).name||"");
+    const ct=z?"結果":o<0||(o===0&&mn!=null&&mn<0)?"発走済み":o===1?"明日":o>1?`${o}日後`:mn==null?"":mn<100?`あと${mn}分`:`あと${Math.floor(mn/60)}時間`;
+    const uma=xs=>(xs||[]).map(x=>`<div class="fr"><div class="l2">${cno(x.num)}</div><div class="w"><b>${nm(x.num)}</b><br>${esc(x.why||"")}</div></div>`).join("");
+    const mae=y?(y.kaime||[]).filter(k=>k.mae):[], k="ch"+r.id; if(UI.fold[k]==null&&first&&y&&!z) UI.fold[k]=true;
+    return `<div class="hero" style="margin-top:12px"><div class="lbl">${esc(r.venue)}${r.no?` ${esc(r.no)}R`:""}・${esc(r.grade||"")}</div><h1>${esc(r.name)}</h1>
+      <div class="pills"><span class="pill num">${esc(r.time||"—")} 発走</span><span class="pill">${esc(r.course||"")}m${r.turn?` ${esc(r.turn)}回り`:""}</span>${r.heads?`<span class="pill">${esc(r.heads)}頭</span>`:""}${ct?`<span class="pill ${z||ct==="発走済み"?"":"a"}">${ct}</span>`:""}</div>
+      ${z?`<div class="chres">${(z.top||[]).map(([f,n])=>`<span><small>${esc(f)}着</small>${cno(n)}${nm(n)}</span>`).join("")}${y?`<span class="kata">馬連 ${(z.hit||[]).length?"当たり":"外れ"}</span>`:""}</div>`:""}
+      ${y?`<div class="say"><span class="kata">${esc(y.kata||"")}</span> 軸は <b>${(y.jiku||[]).map(x=>`${esc(x.num)}番${nm(x.num)}`).join("・")}</b>。${esc(y.shoubu||"")}</div>`:`<div class="note">${r.id?"読みはまだありません。":"出馬表の発表待ちです。"}</div>`}</div>
+    ${y?fold(k,"読みを見る",`${esc(y.kind||"")}の版`,`${y.suji?`<div class="yt" style="padding:8px 0">${esc(y.suji)}</div>`:""}
+      <div class="fh" style="padding-bottom:6px">展開と確度</div>${bar(y.tenkai||[],y.hoka)}
+      ${(y.tenkai||[]).map(t=>`<div class="fh">${esc(t.name)} ${esc(t.ichi||"")}・${esc(t.kakudo)}</div><div class="note" style="margin-top:2px">${esc(t.text||"")}</div><div>${uma(t.uma)}</div>`).join("")}
+      <div class="fh">買い目（馬連・数字は配分）</div><div class="chk">${(y.kaime||[]).map(q=>`<span>${cno(q.kumi[0])}-${cno(q.kumi[1])}<b>${esc(q.wari)}</b></span>`).join("")}</div>
+      ${mae.length?`<div class="note" style="margin-top:0">${mae.map(q=>q.kumi.join("-")).join("・")} は、前に行くと読んだがどの展開にも入れなかった馬と軸の組。薄く足している。</div>`:""}
+      ${y.yowai?`<div class="fh">この読みの分かれ目</div><div class="yt" style="padding:6px 0">${esc(y.yowai)}</div>`:""}
+      <div class="fh">軸と相手の理由</div><div>${uma([...(y.jiku||[]),...(y.aite||[])])}</div>
+      <div class="note">${esc(y.kind||"")}の版（${esc(String(y.at||"").slice(5).replace("-","/").replace("T"," "))}）。${y.kind==="前夜"?"発走前に作り直した時は、直前の版に替わります。":""}</div>`):""}`; };
+  $("app").innerHTML=`<div class="top"><div class="wrap"><button class="back" onclick="go('')" aria-label="中央の今日へ戻る">‹</button><div class="ttl">地方重賞</div><div class="han">配信 <b>${esc(String((CHI||{}).generated||"").slice(5,16).replace("T"," "))}</b>${rfNote(true)}</div><div class="hb">${rfBtn()}</div></div></div>
+    <div class="wrap">${S.map((d,i)=>`<h3>${chMd(d.date)}（${chWd(d.date)}）<span>${d.races.length}鞍</span></h3>${d.races.map((r,j)=>R(d,r,i===0&&j===0)).join("")}`).join("")||`<div class="empty">地方重賞のデータがありません。</div>`}
+    ${N.length?`<h3>この先の重賞</h3><div class="box">${N.map(x=>`<div class="zr"><span class="pl">${chMd(x.date)}（${chWd(x.date)}）</span><b>${esc(x.venue)} ${esc(x.name)}</b><small>${esc(x.dist)}m</small></div>`).join("")}</div>`:""}
+    <div class="note">オッズ・人気・払戻は出していない。</div></div>`;
+  window.scrollTo(0,0); }
+async function home(el){
+  const rs=IDX.races.slice();
+  if(HOMEGEN!==TODAY.generated){ await Promise.all(rs.map(r=>loadYomi(r.race_id,HOMEGEN!=null))); HOMEGEN=TODAY.generated; }
+  const rows=rs.map(r=>({r, y:YOMI[r.race_id]||null})).map(x=>({...x, dan:omoDan(x.r,x.y), done:cd(x.r.time)==="発走済み"}));
+  if(UI.sort==="omo") rows.sort((a,b)=>(a.done-b.done)||(b.dan-a.dan)||(hm(a.r.time)-hm(b.r.time)));
+  else rows.sort((a,b)=>hm(a.r.time)-hm(b.r.time));
+  const kw=rows.filter(x=>!x.done).flatMap(x=>(x.y?x.y.kawatta:[]).filter(k=>k.shu==="軸"||k.shu==="気配"||k.shu==="体重").map(k=>({...k,r:x.r}))).sort((a,b)=>String(b.t).localeCompare(String(a.t)));
+  const jikuOf=x=>{ const v=v6r(x.r.place), j=x.y&&x.y.jiku.length?x.y.jiku[0]:(v.jiku||{}).num; return {j, n:j?(PACK[x.r.race_id]?hOf(x.r.race_id,j).name:((v.jiku||{}).num===j?(v.jiku||{}).name:"")):""}; };
+  const card=x=>{ const {r,y}=x, big=x.dan>=3&&!x.done&&UI.sort==="omo", J=jikuOf(x), say=y&&(y.omoshiro?y.omoshiro.text:(y.diag&&y.shoubu?y.shoubu.text:""));
+    if(big) return `<button class="rc big" onclick="go('r=${r.race_id}')">
+      <div class="hd1"><b class="num">${esc(r.time)}</b><span>${esc(r.place)}R・${esc(r.course)}・${r.heads}頭</span><span class="r">${cd(r.time)?`<span class="pill a">${cd(r.time)}</span>`:""}${y.kawatta.length?` <span class="new">替わった</span>`:""}${pkBtn(r.race_id)}</span></div>
+      <div class="nm">${esc(r.name)}${y.mihon?`<span class="mihon">見本</span>`:""}</div>
+      ${bar(y.an,y.hoka)}
+      ${say?`<div class="om">${esc(say)}</div>`:""}
+      ${J.j?`<div class="jk">${y.shoubu?`<span class="kata">${esc(y.shoubu.kata)}</span>`:""}<span class="no w1" data-j="${r.race_id}:${J.j}">${J.j}</span><b>${esc(J.n||"")}</b>${strip(y,J.j)}</div>`:""}
+    </button>`;
+    return `<button class="rc" style="${x.done?"opacity:.5":""}" onclick="go('r=${r.race_id}')">
+      <div class="tm"><b class="num">${esc(r.time)}</b><span>${esc(r.place)}R</span>${cd(r.time)?`<em>${cd(r.time)}</em>`:""}</div>
+      <div class="bd"><div class="nm">${esc(r.name)}${y&&y.mihon?`<span class="mihon">見本</span>`:""}${!x.done&&y&&y.kawatta.length?` <span class="new">替わった</span>`:""}</div>
+        <div class="mt2">${pkBtn(r.race_id)}${esc(r.course)}・${r.heads}頭${y&&y.shoubu?`・${esc(y.shoubu.kata)}`:""}</div>
+        ${y&&y.an.length?bar(y.an,y.hoka,null,true):`<div class="mt2">読みはまだ出ていません</div>`}</div>
+    </button>`; };
+  const FR=rows.filter(fltPass), big=FR.filter(x=>x.dan>=3&&!x.done), rest=FR.filter(x=>!(x.dan>=3)&&!x.done), done=FR.filter(x=>x.done);
+  const nx=rows.filter(x=>!x.done).sort((a,b)=>hm(a.r.time)-hm(b.r.time))[0], dt=new Date(TODAY.date+"T00:00:00"), vs=[...new Set(rs.map(r=>r.place.replace(/\d+$/,"")))];
+  (el||$("app")).innerHTML=`<div class="top"><div class="wrap"><div class="ttl">D.E.R.B.Y.<span class="mihon">V${VER}</span></div>
+      <div class="han"><span class="live"></span>配信 <b>${esc(TODAY.generated||"")}</b><br>${rfNote()||"3分ごとに取り直す"}</div><div class="hb">${rfBtn()}</div></div></div>
+    <div class="wrap">
+    ${pkBand()}${chLine()}
+    <div class="hero"><div class="lbl">${vs.map(esc).join("・")}</div>
+      <div class="big num">${dt.getMonth()+1}.${dt.getDate()}<small>${WD[dt.getDay()]}曜・${rs.length}鞍</small></div>
+      ${nx?`<button class="nx" onclick="go('r=${nx.r.race_id}')"><span class="lbl">次の発走</span><b class="num">${esc(nx.r.time)}</b><span>${esc(nx.r.place)}R ${esc(nx.r.name)}</span><span class="go">›</span></button>`:`<div class="nx"><span class="lbl">全鞍が発走済み</span></div>`}
+    </div>
+    ${kw.length?`<div class="kw"><div class="kh">当日、替わった所</div>${kw.slice(0,4).map(k=>`<button onclick="go('r=${k.r.race_id}')"><span class="pl">${esc(k.r.place)}R</span><span class="ks">${esc(k.shu)}</span><span>${esc(k.text)}</span></button>`).join("")}</div>`:""}
+    <div style="margin-top:16px" class="seg"><button class="${UI.sort==="omo"?"on":""}" onclick="setSort('omo')">面白い順</button><button class="${UI.sort==="time"?"on":""}" onclick="setSort('time')">発走順</button></div>${fltBar()}
+    ${UI.sort==="omo"?`${big.length?`<h3>面白い鞍<span>何が起きると配当がつくかが見えている</span></h3>${big.map(card).join("")}`:""}
+      ${rest.length?`<h3>${big.length?"ほかの鞍":"これからの鞍"}<span>帯は展開の割れ方</span></h3>${rest.map(card).join("")}`:""}
+      ${done.length?`<h3>発走済み<span>${done.length}鞍</span></h3>${done.map(card).join("")}`:""}`
+     :`<h3>発走順</h3>${FR.map(card).join("")}`}${FR.length?"":`<div class="empty">札に当てはまる鞍がありません。</div>`}
+    <div class="note">帯の色：<b style="color:var(--t-mae)">前</b>・<b style="color:var(--t-koui)">好位</b>・<b style="color:var(--t-sashi)">差し</b>・<b style="color:var(--t-oi)">追込</b>。幅は展開の確度。</div>
+    ${TODAY.prev&&TODAY.prev.races?`<button class="lnk" onclick="go('p=1')">前回の決着<span>${esc(TODAY.prev.date||"")}・${esc(TODAY.prev.races)}鞍</span><i>›</i></button>`:""}
+    ${zairyo()}
+    <div class="thm"><span>表示</span><div class="seg">${[["","端末に合わせる"],["light","明るい"],["dark","暗い"]].map(([k,l])=>`<button class="${(lsGet("derby_theme")||"")===k?"on":""}" onclick="setTheme('${k}')">${l}</button>`).join("")}</div></div>
+    </div>`;
+  big.forEach(async x=>{ const rid=x.r.race_id; if(!PACK[rid]) PACK[rid]=await tryJ(`${PUB}p2/${rid}.json`);
+    document.querySelectorAll(`[data-j^="${rid}:"]`).forEach(el=>{ const n=+el.dataset.j.split(":")[1]; el.className="no w"+wakuOf(rid,n); const b=el.nextElementSibling; if(b&&!b.textContent) b.textContent=hOf(rid,n).name||""; }); });
+}
+function setSort(s){ UI.sort=s; render(); }
+
+/* ===== 前回の決着（今の画面の prevHtml と同じ中身） ===== */
+function meter(lab,rate,base,note){ return `<div class="me"><span class="ml">${esc(lab)}</span><span class="mb"><i style="width:${Math.min(100,rate)}%"></i>${base!=null?`<u style="left:${Math.min(100,base)}%"></u>`:""}</span><span class="mv">${esc(rate)}%<small>${esc(note||"")}</small></span></div>`; }
+function prevScreen(){ const pv=TODAY.prev||{}, h=[], T=(head,rows)=>`<div class="box tb"><table><tr>${head.map(x=>`<th>${x}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map((c,i)=>`<td${i?"":` class="l"`}>${c}</td>`).join("")}</tr>`).join("")}</table></div>`;
+  h.push(`<h2>場ごと<span>${esc(pv.date||"")}・${esc(pv.races)}鞍</span></h2>`+T(["場","鞍","3着内の平均人気","3連複の中央"],(pv.venues||[]).map(v=>[`<b>${esc(v.venue)}</b>`,esc(v.n),esc(v.pop_avg),yen(v.pay_med)+"円"])));
+  if((pv.legs||[]).length&&pv.legs_by==="c4") h.push(`<h2>1着馬の4コーナー位置<span>当日の通過順</span></h2>`+T(["場・芝ダ","鞍","前","前残り・好位・差し・追込"],pv.legs.map(l=>[`<b>${esc(l.venue)}${esc(l.sur)}</b>`,esc(l.n),`${esc(l.front)}／${esc(l.front_pct)}%${l.base!=null?`<small> 平均${esc(l.base)}</small>`:""}`,(l.zones||[]).map(esc).join("・")]))+`<div class="note">4コーナーで2番手以内＝前残り、頭数の3分の1以内＝好位、3分の2以内＝差し、それより後ろ＝追込。</div>`);
+  else if((pv.legs||[]).length) h.push(`<h2>1着馬の脚質</h2>`+T(["場・種別","鞍","前で決着"],pv.legs.map(l=>[`<b>${esc(l.venue)}${esc(l.sur)}</b>`,esc(l.n),`${esc(l.front)}／${l.front_pct==null?"—":esc(l.front_pct)+"%"}`])));
+  if((pv.top||[]).length) h.push(`<h2>高配当の上位</h2>`+T(["鞍","コース","着順","人気","3連複"],pv.top.map(v=>[`<b>${esc(v.place)}R</b>`,esc(v.course),esc(v.chaku),esc(v.pop),yen(v.pay)+"円"])));
+  if((pv.cells||[]).length) h.push(`<h2>条件別<span>配当の高い順</span></h2>`+T(["場・種別・距離","鞍","3連複の中央"],pv.cells.map(c=>[`${esc(c.venue)}${esc(c.sur)} ${esc(c.band)}`,esc(c.n),yen(c.pay_med)+"円"])));
+  const jk=pv.jockey;
+  if(jk&&jk.bands){ const R=jk.rule||{}, TB=["1-3","4-6","7-9","10-"];
+    h.push(`<h2>前回の人気と騎手<span>判定：${esc(jk.verdict||"")}（縦線＝${esc(jk.base_year||"")}年の平均）</span></h2><div class="box" style="padding:10px 14px">${jk.bands.map(b=>meter(b.band,b.rate,b.base,`${b.in3}/${b.n}・平均${b.base}`)).join("")}${jk.fav?`<div class="note">1番人気は${esc(jk.fav.n)}頭で 1着${esc(jk.fav.w)}・3着内${esc(jk.fav.in3)}</div>`:""}</div>`);
+    if((jk.tiers||[]).length) h.push(`<h2>騎手ティア×人気帯<span>3着内/騎乗</span></h2>`+T([""].concat(TB.map(t=>t+"人")),jk.tiers.map(t=>[`<b>${esc(t.tier)}</b>`].concat(t.cells.map(c=>`<span class="${c.mark==="+"?"up":c.mark==="-"?"dn":""}">${c.n?c.in3+"/"+c.n:"—"}</span>`)))));
+    const jl=(lab,arr,cls)=>arr&&arr.length?`<h2>${lab}</h2><div class="box">${arr.map(x=>`<div class="jr"><div><b>${esc(x.jk)}</b>（${esc(x.tier)}）<small>${esc(cls==="e"?(x.top||x.ex):x.ex)}・平均${esc(x.pop_avg)}番人気</small></div><span class="${cls==="g"?"up":cls==="r"?"dn":""}">${esc(x.w)}勝 3着内${esc(x.in3)}/${esc(x.n)}</span></div>`).join("")}</div>`:"";
+    h.push(jl("人気以上に走った騎手",jk.up,"g")+jl("人気どおりに走った騎手",jk.even,"e")+jl("上位人気で崩れた騎手",jk.down,"r"));
+    h.push(`<div class="note">平地${esc(jk.races)}鞍。ティア＝3着内率で分けた騎手区分（Aが上位）。判定は1-3番人気の3着内率が平均から${esc(R.verdict_pt)}ポイント以上ずれたら「堅め／荒れ気味」。1日分の事実で、今日を予測するものではない。</div>`); }
+  $("app").innerHTML=`<div class="top"><div class="wrap"><button class="back" onclick="go('')" aria-label="一覧へ">‹</button><div class="ttl">前回の決着</div><div class="han">${esc(pv.date||"")}</div></div></div><div class="wrap">${h.join("").replace(/<h2>/g,"<h3>").replace(/<\/h2>/g,"</h3>")}</div>`;
+  window.scrollTo(0,0); }
+
+/* ===== 買い目の計算（今の画面の aiPlan・ktNg・当たった時の戻り を移した） ===== */
+const myJ=rid=>{ const p=PACK[rid]; if(!p) return null; return (JIKU[p.date]||{})[`${p.venue}${p.r}R`]||null; };
+const named=y=>[...new Set(y.an.flatMap(t=>(t.uma||[]).map(u=>+u.num)))];
+const umO=(rid,a,b)=>{ const v=((UMR[rid]||{}).odds||{})[[+a,+b].sort((p,q)=>p-q).join("-")]; return v==null?null:v; };
+/* 100円単位で予算ちょうどに配る。100円に満たない組は重みの小さい順に外す */
+function alloc(ws,bud){ const U=Math.floor((+bud||0)/100), out=ws.map(()=>0); let idx=ws.map((w,i)=>i).filter(i=>ws[i]>0).sort((a,b)=>ws[b]-ws[a]);
+  if(U<=0||!idx.length) return out;
+  for(;;){ const s=idx.reduce((t,i)=>t+ws[i],0), raw=idx.map(i=>ws[i]/s*U), fl=raw.map(Math.floor);
+    const ord=raw.map((r,k)=>[r-fl[k],k]).sort((a,b)=>b[0]-a[0]); let rest=U-fl.reduce((a,b)=>a+b,0);
+    for(let k=0;k<rest;k++) fl[ord[k%ord.length][1]]++;
+    if(fl.some(v=>v===0)&&idx.length>1){ idx.pop(); continue; }
+    idx.forEach((i,k)=>{ out[i]=fl[k]*100; }); return out; } }
+/* 流し＋押さえ（V7.19.0〜V7.25.0 の形）。KATA="nagashi" の時だけ使う */
+function nagashi(rid){ const y=YOMI[rid], u=named(y); if(u.length<2) return y.kaime;
+  const j=u[0], a=u.slice(1,5), tOf=n=>(y.an.find(t=>(t.uma||[]).some(x=>+x.num===n))||{}).name||"", yw=(p,q)=>(y.kaime.find(k=>k.kumi.includes(p)&&k.kumi.includes(q))||{}).why;
+  const out=a.map(n=>({kumi:[j,n],wari:1,tenkai:tOf(n),why:yw(j,n)||`軸の${j}番から、展開${tOf(n)}で来るとした${n}番へ。`}));
+  [[0,1],[0,2],[1,2]].forEach(([p,q])=>{ if(a.length>q) out.push({kumi:[a[p],a[q]],wari:1,tenkai:"押さえ",why:`押さえ。軸の${j}番が2着以内を外した時のための、相手どうしの組。`}); });
+  y.kaime.filter(k=>k.mae&&k.kumi.includes(j)).forEach(k=>{ if(!out.some(o=>o.kumi.includes(k.kumi[0])&&o.kumi.includes(k.kumi[1]))) out.push({kumi:k.kumi,wari:1,tenkai:"前",why:k.why}); });
+  let K=out; const od=k=>umO(rid,k.kumi[0],k.kumi[1]);
+  if(UMR[rid]) for(let i=0;i<8;i++){ const n=K.length; let K2=K.filter(k=>{ const o=od(k); return o==null||o>=n; }); if(K2.length===n) break;
+    if(!K2.length){ const lo=K.reduce((m,k)=>od(k)<od(m)?k:m); K2=K.filter(k=>k!==lo); } K=K2; }
+  return K; }
+/* 買い目の形の一覧。形＝{name, note, build(rid)→[{kumi:[a,b], wari, tenkai, why}]}。
+   候補を足す時はここに1つ足すだけ（描く側は 名前と 組・配分の配列 しか見ない）。
+   読みの配信物が kaime_an:[{id,name,note,kaime:[…]}] を持っていれば、それも同じ部品で描く（?kata=<id>）。
+   どれを初期にするかは未決（2026-12-26 利用者：数字を見て決める）。今は KATA の既定＝yomi */
+/* 買い目の形。読みの配信物の kaime_an:[{id,name,note,kaime,uma?}]（先頭が初期）をそのまま描く。
+   無い間は画面で組む仮の形＝A 読みの配分どおり（初期）／F2 強い4頭のボックス＋軸から次の2頭／C 軸から診断の強い4頭へ。?kata=nagashi の時だけ V7.20.0 の形も足す */
+function boxAn(rid){ const y=YOMI[rid], j=(y.jouni||[]).map(x=>+x.num), out=[], pr=(a,b)=>({kumi:[Math.min(a,b),Math.max(a,b)]});
+  if(j.length>=4){ const u=j.slice(0,4), box=[], jk=j.includes(y.jiku[0])?y.jiku[0]:j[0]; u.forEach((a,i)=>u.slice(i+1).forEach(b=>box.push(pr(a,b))));
+    const tsugi=j.filter(n=>!u.includes(n)).slice(0,2), ai=j.filter(n=>n!==jk).slice(0,4);
+    if(tsugi.length===2) out.push({id:"F2", name:"強い4頭のボックス＋軸から次の2頭", note:`${6+tsugi.length}組・均等`, kaime:[...box,...tsugi.map(n=>pr(jk,n))], kari:true});
+    out.push({id:"C", name:"軸から診断の強い4頭へ", note:`${ai.length}組・均等`, kaime:ai.map(n=>pr(jk,n)), kari:true}); }
+  if(y.kaime.length) out.unshift({id:"A", name:"読みの配分どおり", note:"読みが挙げた組を、配分の重さで", kaime:y.kaime});      /* A が初期。読みの買い目が無い鞍は F2 が先頭 */
+  return out; }
+function kataList(rid){ const y=YOMI[rid]; let L=(y.kaimeAn||[]).length?y.kaimeAn.map(d=>({...d, name:d.name||d.id, note:d.note||"", kaime:(d.kaime||[]).map(k=>({...k,kumi:k.kumi.map(Number)}))})):boxAn(rid);
+  const TK=tkKata(rid,L); if(TK) L=[...L,TK];
+  if(KATA==="nagashi") L=[...L,{id:"nagashi", name:"流し＋押さえ・均等", note:"V7.20.0 の形", kaime:nagashi(rid)||[]}];
+  return L; }
+function katachi(rid){ const L=kataList(rid); if(!L.length) return {id:"A", name:"", note:"", kaime:[]};
+  const id=UI.kata[rid]||KATA; return L.find(x=>x.id===id)||L[0]; }
+/* 形の中身を組から読む：box＝互いに全部つながる馬（3頭以上。uma があればそれ）、jiku＝残りの組すべてに入っている馬、aite＝その相手。読みの配分（A）は読まない */
+function umaOf(F){ const no={box:[],jiku:null,aite:[]}; if(F.id==="A"||F.id==="yomi"||F.id==="tk"||!F.kaime.length) return no;
+  const adj={}; F.kaime.forEach(k=>{ const [a,b]=k.kumi; (adj[a]=adj[a]||new Set()).add(b); (adj[b]=adj[b]||new Set()).add(a); });
+  let box=(F.uma||[]).map(Number); if(!box.length){ const c=[]; Object.keys(adj).map(Number).sort((a,b)=>adj[b].size-adj[a].size||a-b).forEach(n=>{ if(c.every(m=>adj[n].has(m))) c.push(n); }); if(c.length>=3) box=c.sort((a,b)=>a-b); }
+  const rest=F.kaime.filter(k=>!(box.includes(k.kumi[0])&&box.includes(k.kumi[1]))); if(!rest.length) return {box,jiku:null,aite:[]};
+  const hub=[...rest[0].kumi].find(n=>rest.every(k=>k.kumi.includes(n))); if(hub==null) return {box,jiku:null,aite:[]};
+  return {box, jiku:hub, aite:rest.map(k=>k.kumi.find(n=>n!==hub))}; }
+function setKata(rid,id){ UI.kata[rid]=id; UI.off[rid]={}; race(rid,true); }
+function rowsOf(rid){ const y=YOMI[rid], m=myJ(rid), jm=!!(UI.jm[rid]&&m&&m.n); let K;
+  if(jm){ K=named(y).filter(n=>n!==m.n).map(n=>({kumi:[m.n,n], tenkai:y.an.filter(t=>(t.uma||[]).some(x=>+x.num===n)).map(t=>t.name).join("・"), why:""}));
+    K.forEach(k=>{ k.o=umO(rid,k.kumi[0],k.kumi[1]); }); const any=K.some(k=>k.o>1);
+    K.forEach(k=>{ k.w=any?(k.o>1?1/k.o:0):1; k.noOdds=any&&!(k.o>1); }); K.sort((a,b)=>b.w-a.w); }      /* 払戻がそろう＝金額は 1÷オッズ に比例 */
+  else { const F=katachi(rid); K=F.kaime.map(k=>({...k, w:+k.wari||1, o:umO(rid,k.kumi[0],k.kumi[1])})); K.kata=F; }
+  const off=UI.off[rid]||{}, bud=UI.bud[rid]||0;
+  K.forEach(k=>{ k.key=k.kumi.join("-"); k.off=!!off[k.key]||!(k.w>0); });
+  const sw=K.filter(k=>!k.off).reduce((t,k)=>t+k.w,0)||1, am=bud?alloc(K.map(k=>k.off?0:k.w),bud):null, tot=am?am.reduce((a,b)=>a+b,0):0;
+  K.forEach((k,i)=>{ k.amt=am?am[i]:null; k.share=k.off?0:k.w/sw;
+    k.ret=k.o==null||k.off?null:am?(am[i]?Math.round(am[i]*k.o/tot*10)/10:null):Math.round(k.o*k.w/sw*10)/10; k.low=k.ret!=null&&k.ret<1; });
+  K.tot=tot; K.jm=jm; K.bud=bud; if(jm) K.kata={id:"jibun", name:`自分の軸 ${m.n}番から馬連`, note:"どの組が当たっても払戻がそろう配り方"}; return K; }
+function kaimeRows(rid){ const y=YOMI[rid], K=rowsOf(rid), tk=y.an[UI.tk[rid]||0], mx=Math.max(.01,...K.map(k=>k.share));
+  if(!K.length) return `<div class="empty">買い目は当日の読みと一緒に出ます。下で自分の軸を押すと、読みが挙げた馬へ馬連を組めます。</div>`;
+  const rows=K.map(k=>{ const hit=K.jm||!tk||!k.tenkai||/押さえ|前|追加/.test(k.tenkai||"")||String(k.tenkai||"").split("・").includes(tk.name), out=k.off||(K.bud&&!k.amt);
+    return `<div class="km ${out?"out":hit?"":"dim"}"><div class="pr">${no(rid,k.kumi[0])}-${no(rid,k.kumi[1])}</div>
+      <div class="mid"><div class="wb" style="width:${out?0:Math.round(k.share/mx*100)}%"></div></div>
+      <div class="rt">${K.bud?`<b>${out?"—":yen(k.amt)+"円"}</b>`:`<span>${esc(k.tenkai||"")}</span>`}${k.o!=null?`<small>馬連 ${k.o}</small>`:""}${k.ret!=null?`<small class="${k.low?"lo":""}">戻り ${k.ret}倍${k.low?"・下回る":""}</small>`:""}</div>
+      <button class="tg" aria-label="${k.key}を${k.off?"入れる":"外す"}" onclick="togOff('${rid}','${k.key}')">${k.off?"入れる":"外す"}</button>${k.why||k.noOdds?`<div class="why">${esc(k.why||"")}${k.noOdds?" オッズ未取得":""}</div>`:""}</div>`; }).join("");
+  const on=K.filter(k=>!k.off&&(!K.bud||k.amt)), rs=on.filter(k=>k.ret!=null), lo=rs.filter(k=>k.low).length, pays=K.bud?on.filter(k=>k.o).map(k=>Math.round(k.amt*k.o)):[];
+  const sum=`<div class="sm">${K.bud?`投資 <b>${yen(K.tot)}</b>円${pays.length?`・当たれば <b>${yen(Math.min(...pays))}</b>〜<b>${yen(Math.max(...pays))}</b>円`:""}　`:""}${rs.length?(lo?`<span class="lo">${lo}組は当たっても投資を下回る</span>`:"全組が投資を上回る"):"オッズはまだ出ていない"}</div>`;
+  return rows+sum; }
+function redrawKm(rid){ const el=$("kmlist"); if(el) el.innerHTML=kaimeRows(rid); kataLine(rid); }
+function kataLine(rid){ const el=$("kmkata"), F=rowsOf(rid).kata; if(el) el.innerHTML=F?(F.id==="jibun"?`<b style="color:var(--ink)">${esc(F.name)}</b>。`:"")+esc(F.note||""):""; }
+function togOff(rid,key){ const o=UI.off[rid]||(UI.off[rid]={}); if(o[key]) delete o[key]; else o[key]=1; redrawKm(rid); }
+function setBud(rid,v){ UI.bud[rid]=Math.max(0,+v||0); redrawKm(rid); }
+function tkWord(rid){ const y=YOMI[rid], t=y.an[UI.tk[rid]||0]; return t?`${t.name}${tl(t)}`:"読みなし"; }
+function addLog(rid,btn){ const p=PACK[rid], K=rowsOf(rid), kn=K.kata&&!["yomi","A"].includes(K.kata.id)&&!K.jm?`・形=${K.kata.id}`:"", o=btn.textContent, say=m=>{ btn.textContent=m; setTimeout(()=>{btn.textContent=o;},1600); };
+  if(!K.bud){ const i=$("bud"); if(i) i.focus(); return say("先に予算を入れる"); }
+  const rows=K.filter(k=>!k.off&&k.amt>0); if(!rows.length) return say("組がありません");
+  /* 書式は今の画面の fixPlan と同じ（kaime_ingest.py が読む）：場R 券種 a-b 1点×金額円 展開=… */
+  rows.forEach(k=>LOG.push(`${p.venue}${p.r}R 馬連 ${k.kumi[0]}-${k.kumi[1]} 1点×${k.amt}円 展開=${K.jm?"自分の軸":tkWord(rid)}`)); saveL(); drawFoot(); say(`${rows.length}件を入れました`); }
+
+/* ===== 出馬表・オッズ・近走（V8.0.1）。数字は配信物の事実だけ（見込みの計算はしない）。出馬表は馬番順 ===== */
+const cutN=v=>String(v||"").replace(/\(.*?\)|替/g,"").replace(/[\s\u3000]+/g,"");
+const oddsMv=h=>{ const a=+h.odds_first, b=+h.odds; return a>0&&b>0?Math.round((b-a)/a*100):0; };
+/* ----- 選んだ鞍（検討中の印とメモ）。保存の鍵と形は前の画面と同じ derby_picks ----- */
+let PICKS=[], HK=0; try{ PICKS=JSON.parse(lsGet("derby_picks")||"[]")||[]; }catch(e){ PICKS=[]; }
+const savePk=()=>{ lsSet("derby_picks",JSON.stringify(PICKS)); HK++; }, pkOf=rid=>PICKS.find(p=>p.race_id===rid);
+function togPick(rid,ev){ if(ev) ev.stopPropagation(); const i=PICKS.findIndex(p=>p.race_id===rid);
+  if(i>=0){ const p=PICKS[i]; if((p.memo||(p.marks||[]).length)&&!confirm("メモも消えます。検討中を外しますか？")) return; PICKS.splice(i,1); }
+  else { const r=((IDX||{}).races||[]).find(x=>x.race_id===rid)||{}; PICKS.unshift({race_id:rid,title:`${r.place||""}R ${r.name||""}`,time:r.time,heads:r.heads,state:"検討中",memo:"",marks:[]}); }
+  savePk(); render(true); }
+function setMemo(rid,v){ const p=pkOf(rid); if(p){ p.memo=v; savePk(); } }
+const pkBtn=rid=>`<span class="pk ${pkOf(rid)?"on":""}" role="button" tabindex="0" aria-pressed="${!!pkOf(rid)}" onclick="togPick('${rid}',event)">${pkOf(rid)?"検討中":"＋検討"}</span>`;
+function pkBand(){ const R=((IDX||{}).races||[]).filter(r=>pkOf(r.race_id)).sort((a,b)=>hm(a.time)-hm(b.time)); if(!R.length) return "";
+  return `<div class="kw pkb"><div class="kh">検討中の鞍</div>${R.map(r=>`<button onclick="go('r=${r.race_id}')"><span class="pl">${esc(r.place)}R</span><span><b class="num">${esc(r.time)}</b> ${esc(r.name)}${pkOf(r.race_id).memo?`<br><span class="mm">${esc(pkOf(r.race_id).memo)}</span>`:""}</span></button>`).join("")}</div>`; }
+const pkRow=rid=>`<div class="pkr">${pkBtn(rid)}${pkOf(rid)?`<input type="text" maxlength="80" placeholder="メモ（この端末に残る）" value="${esc(pkOf(rid).memo||"")}" oninput="setMemo('${rid}',this.value)">`:""}</div>`;
+/* ----- 絞り込みの札（ホーム）。型はどれか、材料はすべてに当てはまる鞍 ----- */
+UI.flt={};
+const FKATA=["軸が堅い","相手が割れる","展開に賭ける"], FZAI=[["al","大穴アラート"],["ck","調教が上位"],["aa","軸に A が多い"]];
+function setFlt(k){ UI.flt[k]=!UI.flt[k]; HK++; render(true); }
+function fltPass(x){ const F=UI.flt, y=x.y, kt=FKATA.filter(k=>F[k]); if(kt.length&&!(y&&y.shoubu&&kt.includes(y.shoubu.kata))) return false;
+  if(F.al&&!(TODAY.alerts||[]).some(a=>a.place===x.r.place)) return false; if(F.ck&&!((TODAY.chokyo||{}).a||[]).some(a=>a.place===x.r.place)) return false;
+  if(F.aa){ const j=y&&y.jiku[0], h=j&&y.hs[j]; if(!(h&&y.diag&&nA(h)>=3)) return false; } return true; }
+const fltBar=()=>`<div class="sbar fl">${FKATA.map(k=>[k,k]).concat(FZAI).map(([k,l])=>`<button class="${UI.flt[k]?"on":""}" aria-pressed="${!!UI.flt[k]}" onclick="setFlt('${k}')">${l}</button>`).join("")}</div>`;
+/* ----- 展開を1つ押す（自分はこれ）。端末に残す。鍵 derby_tenkai ----- */
+let MYT={}; try{ MYT=JSON.parse(lsGet("derby_tenkai")||"{}")||{}; }catch(e){ MYT={}; }
+const myT=rid=>{ const p=PACK[rid]; return p?((MYT[p.date]||{})[`${p.venue}${p.r}R`]||null):null; };
+function setMyT(rid,name){ const p=PACK[rid], k=`${p.venue}${p.r}R`, D=MYT[p.date]||(MYT[p.date]={});
+  if(D[k]===name){ delete D[k]; if(UI.kata[rid]==="tk") delete UI.kata[rid]; } else { D[k]=name; UI.kata[rid]="tk"; UI.jm[rid]=false; UI.ken[rid]="um"; }
+  UI.off[rid]={}; Object.keys(MYT).sort().slice(0,-8).forEach(d=>delete MYT[d]); lsSet("derby_tenkai",JSON.stringify(MYT)); render(true); }
+function tkKata(rid,L){ const y=YOMI[rid], t=myT(rid), T=t&&y.an.find(a=>a.name===t); if(!T) return null;
+  const base=((L.find(x=>x.id==="A")||{}).kaime)||y.kaime||[], u=(T.uma||[]).map(x=>+x.num);
+  let km=base.filter(k=>String(k.tenkai||"").split("・").includes(t)).map(k=>({...k,kumi:k.kumi.map(Number)}));
+  if(!km.length){ const j=u.includes(+y.jiku[0])?+y.jiku[0]:u[0]; km=u.filter(n=>n!==j).map(n=>({kumi:[Math.min(j,n),Math.max(j,n)],wari:1,tenkai:t})); }
+  return {id:"tk", name:`選んだ展開 ${t}`, note:`自分で選んだ展開（${t} ${tl(T)}）に入っている組だけ。配分は読みの割合のまま。`, tkuma:u, kaime:km}; }
+/* ----- 診断の重み（全頭の表の並び）。押した項目を重く見て並べ直す ----- */
+UI.dw={};
+function setDw(rid,k){ const W=UI.dw[rid]||(UI.dw[rid]={}); if(W[k]) delete W[k]; else W[k]=1; race(rid,true); }
+const dwScore=(h,W)=>K5.reduce((t,k)=>t+(DV[danOf(h,k)]||0)*(W[k]?4:1),0);
+/* ----- 三連複（買い目の段の切り替え）。添える数字はオッズ幅とトリガミの有無だけ ----- */
+UI.ken={}; UI.sfc={}; UI.sfu=100;
+function sfCombos(J,A){ const o=[]; if(J.length>=2) A.forEach(a=>o.push([J[0],J[1],a])); else if(J.length===1){ for(let i=0;i<A.length;i++) for(let k=i+1;k<A.length;k++) o.push([J[0],A[i],A[k]]); }
+  else for(let i=0;i<A.length;i++) for(let k=i+1;k<A.length;k++) for(let z=k+1;z<A.length;z++) o.push([A[i],A[k],A[z]]); return o.map(u=>u.slice().sort((a,b)=>a-b)); }
+function sfLine(c){ const J=c.jiku, A=c.aite, n=sfCombos(J,A).length; return J.length>=2?`2頭軸×相手${A.length} ${[...J.slice(0,2),...A].join("-")} ${n}点`:J.length===1?`F${A.length} ${[J[0],...A].join("-")} ${n}点`:`B${A.length} ${A.join("-")} ${n}点`; }
+const hcs=(rid,a)=>`<div class="hcs">${a.map(n=>`<button class="hc" onclick="openH('${rid}',${n})">${no(rid,n)}${esc(hOf(rid,n).name||"")}</button>`).join("")}</div>`;
+function sfCard(rid,i,ttl,sub){ const c=UI.sfc[rid][i], cs=sfCombos(c.jiku,c.aite), S=(SFR[rid]||{}).odds, v=S?cs.map(u=>S[u.join("-")]).filter(x=>x!=null).map(Number).sort((a,b)=>a-b):[], tg=v.filter(x=>x<cs.length).length;
+  return `<div class="box sfc"><div class="sft"><b>${esc(ttl)}</b><span>${esc(sub)}・${cs.length}点</span></div>
+    ${c.jiku.length?`<div class="lb">軸</div>${hcs(rid,c.jiku)}`:""}<div class="lb">${c.jiku.length?"相手":"ボックス"}</div>${hcs(rid,c.aite)}
+    <div class="note">${v.length?`オッズ幅 最低 ${v[0]}・中央 ${v[Math.floor(v.length/2)]}・最高 ${v[v.length-1]}${v.length<cs.length?`（オッズのある${v.length}組）`:""}。${tg?`<span class="lo">${tg}組は当たっても買った金額に届かない</span>`:"全組が買った金額を上回る"}（1点ずつ同じ金額で買った時）。`:"三連複オッズはまだ出ていません。"}</div>
+    <button class="btn ghost" onclick="addSf('${rid}',${i},this)">買った記録に入れる</button></div>`; }
+function sfPanel(rid){ const y=YOMI[rid], p=PACK[rid], L=[], h=[]; UI.sfc[rid]=L;
+  const A=[...aiteOf(y)].sort((a,b)=>a-b), j=+y.jiku[0];
+  if(j&&A.length>=2){ L.push({jiku:[j],aite:A}); h.push(sfCard(rid,0,"読みの軸と相手",`軸1頭×相手${A.length}`)); }
+  else h.push(`<div class="empty">読みの軸と相手は、当日の読みと一緒に出ます。</div>`);
+  const O=((p.kaikata||{}).options||[]).filter(o=>(o.uma||[]).length>=3), k3=O.map(o=>{ L.push({jiku:(o.jiku||[]).map(Number),aite:(o.aite&&o.aite.length?o.aite:o.uma).map(Number)}); return sfCard(rid,L.length-1,`${o.mul}倍を狙う形`,o.name||""); }).join("");
+  return `<p class="h2s">三連複。数字はオッズ幅と、当たっても届かない組があるかだけ。</p>${h.join("")}
+    ${k3?fold(rid+"k3","買い方3案",`${O.map(o=>o.mul+"倍").join("・")}`,`<div class="note" style="margin:0">3着以内に入る見込み（HS）の順位から作った形。読みの軸とは別の物差し。</div>${k3}`):""}
+    <div class="rowb"><label class="bud">1点<input type="number" inputmode="numeric" step="100" min="100" value="${UI.sfu}" oninput="UI.sfu=Math.max(0,+this.value||0)"></label><span class="note" style="margin:0">円で記録する</span></div>`; }
+function addSf(rid,i,btn){ const p=PACK[rid], c=UI.sfc[rid][i], o=btn.textContent, say=m=>{ btn.textContent=m; setTimeout(()=>{btn.textContent=o;},1600); };
+  if(!(UI.sfu>=100)) return say("1点の金額を入れる");
+  LOG.push(`${p.venue}${p.r}R 3連複 ${sfLine(c)}×${UI.sfu}円 展開=${tkWord(rid)}`); saveL(); drawFoot(); say("入れました"); }
+function setKen(rid,k){ UI.ken[rid]=k; race(rid,true); }
+/* ----- 馬連以外の券種の記録。コピー文は前の画面と同じ形（kaime_ingest.py が読む） ----- */
+UI.ok={};
+const OKK=[["単勝","単勝"],["複勝","複勝"],["馬連","馬連 流し"],["F","3連複 軸1頭"],["2","3連複 2頭軸"],["B","3連複 ボックス"]];
+const okSt=rid=>UI.ok[rid]||(UI.ok[rid]={ken:"単勝",sel:[],unit:100});
+function okLines(rid){ const p=PACK[rid], s=okSt(rid), u=s.sel, n=u.length, pre=`${p.venue}${p.r}R`, tw=`展開=${tkWord(rid)}`, y=s.unit; if(!(y>=100)||!n) return [];
+  if(s.ken==="単勝"||s.ken==="複勝") return u.map(a=>`${pre} ${s.ken} ${a}番 ${y}円 ${tw}`);
+  if(s.ken==="馬連") return n>=2?[`${pre} 馬連 ${u[0]}-${u.slice(1).join(",")} ${n-1}点×${y}円 ${tw}`]:[];
+  if(n<3) return []; const c=s.ken==="F"?{jiku:[u[0]],aite:u.slice(1)}:s.ken==="2"?{jiku:u.slice(0,2),aite:u.slice(2)}:{jiku:[],aite:u};
+  return [`${pre} 3連複 ${sfLine(c)}×${y}円 ${tw}`]; }
+const okHint={単勝:"買う馬を押す。",複勝:"買う馬を押す。",馬連:"最初に押した馬が軸、あとが相手。",F:"最初に押した馬が軸、あとが相手（3頭以上）。","2":"最初の2頭が軸、あとが相手（3頭以上）。",B:"ボックスにする馬を押す（3頭以上）。"};
+function okBody(rid){ const p=PACK[rid], s=okSt(rid), L=okLines(rid);
+  return `<div class="sbar">${OKK.map(([k,l])=>`<button class="${s.ken===k?"on":""}" onclick="okSet('${rid}','${k}')">${l}</button>`).join("")}</div>
+    <div class="note" style="margin:0">${okHint[s.ken]}${s.sel.length?` 押した順：${s.sel.join("→")}`:""}</div>
+    <div class="ocs">${p.horses.slice().sort((a,b)=>a.num-b.num).map(h=>`<button class="no w${h.waku||1} ${s.sel.includes(+h.num)?"on":""}" aria-pressed="${s.sel.includes(+h.num)}" aria-label="${+h.num}番 ${esc(h.name||"")}" onclick="okTog('${rid}',${+h.num})">${+h.num}</button>`).join("")}</div>
+    <div class="rowb" style="margin-top:6px"><label class="bud">1点<input type="number" inputmode="numeric" step="100" min="100" value="${s.unit}" oninput="okSt('${rid}').unit=Math.max(0,+this.value||0);okPv('${rid}')"></label>
+      <button class="btn ghost" onclick="okAdd('${rid}',this)">買った記録に入れる</button></div><div class="pv" id="okpv">${okPvText(L)}</div>`; }
+const okPvText=L=>L.length?L.map(x=>esc(x.replace(/ 展開=.*$/,""))).join("<br>"):"馬を押すと、記録に入る文がここに出る。";
+function okPv(rid){ const e=$("okpv"); if(e) e.innerHTML=okPvText(okLines(rid)); }
+function okDraw(rid){ const e=$("okp"); if(e) e.innerHTML=okBody(rid); }
+function okSet(rid,k){ const s=okSt(rid); s.ken=k; okDraw(rid); }
+function okTog(rid,n){ const s=okSt(rid), i=s.sel.indexOf(n); if(i>=0) s.sel.splice(i,1); else s.sel.push(n); okDraw(rid); }
+function okAdd(rid,btn){ const L=okLines(rid), o=btn.textContent, say=m=>{ btn.textContent=m; setTimeout(()=>{btn.textContent=o;},1600); }; if(!L.length) return say("馬と金額を入れる");
+  L.forEach(x=>LOG.push(x)); saveL(); drawFoot(); okSt(rid).sel=[]; okDraw(rid); const b=document.querySelector("#okp .btn"); if(b){ b.textContent=`${L.length}件を入れました`; setTimeout(()=>{ b.textContent=o; },1600); } }
+const okPanel=rid=>fold(rid+"okp","ほかの券種で記録する","単勝・複勝・馬連・3連複",`<div class="okp" id="okp">${okBody(rid)}</div>`);
+const isPC=()=>matchMedia("(min-width:1024px)").matches, isPC3=()=>matchMedia("(min-width:1280px)").matches;
+UI.tab={}; UI.ypos={}; UI.side="s"; UI.ssort="num"; UI.osort="num"; UI.odir=1;
+const yomiAru=y=>!!(y&&(y.an.length||y.diag||y.kaime.length||y.betsu));
+const tabOf=rid=>UI.tab[rid]||(yomiAru(YOMI[rid])?"y":"s");
+const sideHtml=(rid,k)=>k==="o"?oddsSec(rid):shutsuba(rid);
+/* 鞍の枠：見出し（スマホ幅は下に切り替え）＋ 読みの列 ＋ 出馬表／オッズの列 */
+function frame(rid,topHtml,yHtml){ const pc=isPC(), t=tabOf(rid), k=pc?UI.side:t, p=PACK[rid];
+  const tabs=pc?"":`<div class="rtabs"><div class="wrap"><div class="seg">${[["y","読み"],["s","出馬表"],["o","オッズ"]].map(x=>`<button class="${t===x[0]?"on":""}" onclick="setTab('${rid}','${x[0]}')">${x[1]}</button>`).join("")}</div></div></div>`;
+  const colY=pc||t==="y"?`<div class="colY" id="colY"><div class="wrap">${yHtml}</div></div>`:"";
+  const colS=k==="y"?"":`<div class="colS" id="colS">${pc?`<div class="stabs"><div class="seg">${[["s","出馬表"],["o","オッズ"]].map(x=>`<button data-k="${x[0]}" class="${k===x[0]?"on":""}" onclick="setSide('${rid}','${x[0]}')">${x[1]}</button>`).join("")}</div></div>`
+      :`<div class="smeta"><b>${esc(p.race_name||"")}</b>${esc(p.post_time||"")} 発走・${esc(p.course||"")}・${p.heads}頭</div>`}<div id="sideb" class="sideb k${k}" data-k="${k}">${sideHtml(rid,k)}</div></div>`;
+  return topHtml.replace(/<\/div>$/,tabs+"</div>")+`<div class="split">${colY}${colS}</div>`; }
+const SCR=["colY","sideb","tsc"];
+function paint(html,keep){ const sv=keep?SCR.map(i=>{ const e=$(i); return e?[e.scrollTop,e.scrollLeft]:null; }):[];
+  $("app").innerHTML=html; sv.forEach((v,i)=>{ const e=$(SCR[i]); if(v&&e){ e.scrollTop=v[0]; e.scrollLeft=v[1]; } });
+  const t=document.querySelector("#app .top"); if(t) document.documentElement.style.setProperty("--rtop",t.offsetHeight+"px");
+  const c=$("colY"); if(c) c.addEventListener("scroll",railSync,{passive:true}); }
+async function setTab(rid,k){ const was=tabOf(rid); if(was===k) return; if(was==="y") UI.ypos[rid]=window.scrollY; UI.tab[rid]=k; await race(rid,true); window.scrollTo({top:k==="y"?(UI.ypos[rid]||0):0,behavior:"instant"}); }
+function setSide(rid,k){ UI.side=k; const e=$("sideb"); if(!e) return; e.dataset.k=k; e.className="sideb k"+k; e.innerHTML=sideHtml(rid,k); e.scrollTop=0;
+  document.querySelectorAll(".stabs button").forEach(b=>b.classList.toggle("on",b.dataset.k===k)); }
+function drawSide(rid){ const e=$("sideb"); if(!e) return; const t=$("tsc"), a=e.scrollTop, b=t?[t.scrollTop,t.scrollLeft]:null; e.innerHTML=sideHtml(rid,e.dataset.k);
+  e.scrollTop=a; const u=$("tsc"); if(u&&b){ u.scrollTop=b[0]; u.scrollLeft=b[1]; } }
+function layout(s){ const r=!!s.r, h3=r&&isPC3(); document.body.classList.toggle("pcr",r&&isPC()); document.body.classList.toggle("pc3",h3); const c=$("colH"); c.hidden=!h3; if(!h3){ c.innerHTML=""; c.dataset.key=""; } }
+async function homeCol(rid){ const c=$("colH"); if(c.hidden||!TODAY||!IDX) return; const key=[TODAY.generated,UI.sort,UI.rfAt,HOMEGEN,lsGet("derby_theme"),HK].join("|");
+  if(c.dataset.key!==key){ const st=c.scrollTop; await home(c); c.dataset.key=key; c.scrollTop=st; }
+  c.querySelectorAll(".rc").forEach(b=>b.classList.toggle("sel",(b.getAttribute("onclick")||"").includes(rid))); }
+let _pc=isPC(), _pc3=isPC3();
+addEventListener("resize",()=>{ const a=isPC(), b=isPC3(); if(a===_pc&&b===_pc3) return; _pc=a; _pc3=b; if(q().r) render(true); });
+/* 近走の行に添えるペースとレース水準（配信物の runs の fl・pace・lv。情報だけ） */
+const PCLS={"ハイ":"hot","スロー":"cool"};
+const paceHtml=r=>r.pace||r.fl?`${r.pace?`<span class="pc ${PCLS[r.pace]||""}">${esc(r.pace)}</span>`:""}${r.fl?` ${esc(r.fl)}`:""}`:"";
+const lvRun=r=>r.lv?`レース水準${esc(r.lv)}`:"";
+const aiteOf=y=>{ const a=new Set(); if(y){ (y.kaime||[]).forEach(k=>(k.kumi||[]).forEach(n=>a.add(+n))); y.jiku.forEach(n=>a.delete(+n)); } return a; };
+function setSs(rid,k){ UI.ssort=k; drawSide(rid); }
+/* 出馬表：前の画面の形（近5走を横に並べる。表は横に動く・馬名の列は固定）＋ 診断の5項目と 軸・相手 の印 */
+function shutsuba(rid){ const p=PACK[rid], y=YOMI[rid], dg=!!(y&&y.diag), A=aiteOf(y), ks=UI.ssort;
+  const key={num:h=>+h.num, pop:h=>h.pop??99, hs:h=>h.hs_nd?99:(h.hsr??99), gp:h=>h.gpr??99, dg:h=>dg?-dscore(y.hs[+h.num]):0}[ks]||(h=>+h.num);
+  const H=p.horses.slice().sort((a,b)=>key(a)-key(b)||a.num-b.num), bt=H.some(h=>h.bataiju&&h.bataiju!=="-");
+  const sb=(k,l)=>`<button class="${ks===k?"on":""}" onclick="setSs('${rid}','${k}')">${l}</button>`;
+  const run=r=>{ if(!r) return `<td class="run"></td>`; if(r.kind) return `<td class="run"><i>${esc(r.kind)}</i><i>${esc(String(r.date||"").slice(5))}</i></td>`;
+    return `<td class="run ${+r.fin===1?"w":+r.fin<=3?"p":""}"><b>${esc(r.fin??"-")}</b>着 ${esc(r.pop??"-")}人${r.heads?`／${esc(r.heads)}頭`:""}
+      <i>${esc(String(r.date||"").slice(5))} ${esc(r.venue||"")}${esc(r.sur||"")}${esc(r.dist||"")}${esc(r.going||"")} ${esc(r.cls||"")}</i>
+      <i>${r.agari!=null?esc(r.agari):"-"}　${esc(r.corners||"")}　${r.margin!=null?(r.margin>0?"+":"")+esc(r.margin):""}</i>
+      ${paceHtml(r)||r.lv?`<i>${paceHtml(r)} ${lvRun(r)}</i>`:""}</td>`; };
+  const rows=H.map(h=>{ const n=+h.num, jk=y&&y.jiku.includes(n), R=h.runs||[];
+    return `<tr class="${jk?"jk":""}"><td class="fx" onclick="openH('${rid}',${n})"><div class="a">${no(rid,n)}<div><b>${esc(h.name||"")}</b>${jk?`<br><em>読みの軸</em>`:A.has(n)?`<br><em class="ai">相手</em>`:""}</div></div>
+        <small>${esc(cutN(h.jk_full||h.jk))}${/替/.test(String(h.jk||""))?"（替）":""}${h.sexage?"・"+esc(h.sexage):""}</small></td>
+      <td class="v">${esc(h.pop??"-")}</td><td class="v">${esc(h.odds_cell||h.odds||"-")}</td>
+      <td class="v">${h.hs_nd?"-":esc(h.hsr??"-")}${h.hs!=null&&!h.hs_nd?`<small>${Math.round(h.hs)}%</small>`:""}</td><td class="v">${esc(h.gpr??"-")}</td>
+      ${dg?`<td>${strip(y,n)}</td>`:""}
+      <td class="${h.oikiri==="A"?"qa":""}">${esc(h.oikiri||"-")}</td><td>${esc(h.kyaku||"")}</td><td class="v">${esc(h.kin??"")}</td>${bt?`<td>${esc(h.bataiju&&h.bataiju!=="-"?h.bataiju:"")}</td>`:""}
+      ${R.length?[0,1,2,3,4].map(i=>run(R[i])).join(""):`<td class="run" colspan="5"><i>初出走</i></td>`}</tr>`; }).join("");
+  return `<div class="sbar"><span>並べ替え</span>${sb("num","馬番順")}${sb("pop","人気")}${sb("hs","HS")}${sb("gp","GP")}${dg?sb("dg","診断"):""}</div>
+    <div class="tsc" id="tsc"><table class="st"><tr><th class="fx">馬</th><th>人気</th><th>単勝</th><th>HS</th><th>GP</th>${dg?`<th>診断</th>`:""}<th>調教</th><th>脚質</th><th>斤量</th>${bt?`<th>馬体重</th>`:""}
+      ${[1,2,3,4,5].map(i=>`<th style="text-align:left">${i===1?"前走":i+"走前"}</th>`).join("")}</tr>${rows}</table></div>
+    <div class="sn"><div class="note">馬名を押すと馬の段。表は横に動かせる（馬名の列は固定）。</div>${fold("stnote","表の見方","",`<div class="note" style="margin:0;padding:6px 0">HS・GP＝レースの中の順位（HS の下は3着以内に入る見込みの%）。${dg?"診断＝左から 力・状態・条件・陣営・前走 の A・B・C。":""}左の線と「読みの軸」＝読みの軸、「相手」＝読みの買い目に入っている馬。
+      近走のマス＝着順・人気／日付・場・距離・馬場・レース／上がり3F・通過順・着差／そのレースの前半と後半の3Fとペース（ハイ＝同じ距離の中で前半が速い側の3分の1、スロー＝遅い側の3分の1）。</div>`)}</div>`; }
+function setOj(rid,n){ UI.oj[rid]=n; drawSide(rid); }
+function setOs(rid,k){ UI.odir=UI.osort===k?-UI.odir:1; UI.osort=k; drawSide(rid); }
+/* オッズ：前の画面の盤（見出しで並べ替え・行を押すとその馬から馬連）＋ 読みが挙げた馬どうしの組 ＋ 三連複 */
+function oddsSec(rid){ const p=PACK[rid], y=YOMI[rid], U=(UMR[rid]||{}).odds||null, S=(SFR[rid]||{}).odds||null, H=p.horses.slice(), A=aiteOf(y);
+  const m=myJ(rid), j=UI.oj[rid]||(m&&m.n)||(y&&y.jiku[0])||+(H[0]||{}).num, key=(a,b)=>[+a,+b].sort((c,d)=>c-d).join("-"), uo=(a,b)=>U?(U[key(a,b)]??null):null;
+  const K=new Set((yomiAru(y)?katachi(rid).kaime:[]).map(k=>key(k.kumi[0],k.kumi[1])));
+  const mvd=h=>{ const a=+h.odds_first, b=+h.odds; return a>0&&b>0?Math.round((b/a-1)*100):null; };
+  const ov={num:h=>+h.num, pop:h=>h.pop, odds:h=>h.odds, mv:h=>mvd(h), um:h=>+h.num===j?-1:uo(j,h.num)}, ok=ov[UI.osort]?UI.osort:"num", od=UI.odir||1;
+  H.sort((a,b)=>{ const x=ov[ok](a), z=ov[ok](b); if(x==null&&z==null) return a.num-b.num; if(x==null) return 1; if(z==null) return -1; return (x-z)*od||a.num-b.num; });
+  const ob=(k,l)=>`<button class="${ok===k?"on":""}" onclick="setOs('${rid}','${k}')">${l}${ok===k?(od>0?" ▲":" ▼"):""}</button>`;
+  const mv=h=>{ const d=mvd(h); return d?`<span class="${d<0?"up":"dw"}">${d<0?"支持増":"支持減"} ${Math.abs(d)}%</span>`:""; };
+  const rows=H.map(h=>{ const n=+h.num, o=uo(j,n); return `<tr class="${n===j?"ax":""}" onclick="setOj('${rid}',${n})"><td><div class="a">${no(rid,n)}<div><button onclick="event.stopPropagation();openH('${rid}',${n})">${esc(h.name||"")}</button>${y&&y.jiku.includes(n)?`<br><em>読みの軸</em>`:A.has(n)?`<br><em class="ai">相手</em>`:""}</div></div></td>
+      <td class="v">${h.odds??"—"}${h.pop!=null?`<small>${esc(h.pop)}人気</small>`:""}</td><td>${mv(h)}</td><td class="v">${n===j?"軸":(o??"—")}${n!==j&&K.has(key(j,n))?`<small>買い目</small>`:""}</td></tr>`; }).join("");
+  const uv=U?H.filter(h=>+h.num!==j).map(h=>uo(j,h.num)).filter(v=>v!=null).sort((a,b)=>a-b):[];
+  const pool=y?[...new Set([...y.jiku,...named(y),...(m&&m.n?[m.n]:[])].map(Number))].sort((a,b)=>a-b):[], pr=[], tr=[];
+  for(let i=0;i<pool.length;i++) for(let k=i+1;k<pool.length;k++){ pr.push([pool[i],pool[k]]); if(pool.length<=7) for(let z=k+1;z<pool.length;z++) tr.push([pool[i],pool[k],pool[z]]); }
+  const so=u=>S?(S[u.join("-")]??null):null, line=(u,v,mk)=>`<div class="or"><span class="pr">${u.map(n=>no(rid,n)).join("-")}</span><span class="nm"></span>${mk?`<em>買い目</em>`:""}<b class="num">${v??"—"}</b></div>`;
+  const sf=S?Object.entries(S).map(([k,v])=>({k:k.split("-").map(Number),v:+v})).filter(x=>x.v>0).sort((a,b)=>a.v-b.v):[], sj=sf.filter(x=>x.k.includes(j));
+  return `<div class="sn"><p class="h2s" style="margin:12px 0 4px">配信時点の値（配信 ${esc((TODAY||{}).generated||"")}）。3分ごとと「更新」で取り直す。</p>
+    ${p.horses.some(h=>h.odds!=null)||U?`<table class="od2"><thead><tr><th>${ob("num","馬番順")} ${ob("pop","人気順")}</th><th>${ob("odds","単勝")}</th><th>${ob("mv","朝から")}</th><th>${ob("um",`${j}番から馬連`)}</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="note">行を押すと、その馬から馬連。馬名を押すと馬の段。見出しを押すと並べ替え（もう一度押すと逆順）。朝から＝最初に取ったオッズとの差。${U?(uv.length?`${j}番からの馬連は 最低 ${uv[0]}・中央 ${uv[Math.floor(uv.length/2)]}・最高 ${uv[uv.length-1]}。`:""):"馬連オッズはまだ出ていません。"}${K.size?"「買い目」＝いま選んでいる買い目の形に入っている組。":""}</div>`:`<div class="empty">オッズはまだ出ていません。</div>`}
+    ${pr.length&&U?`<h3>読みが挙げた馬どうしの組<span>${pool.length}頭</span></h3>${fold(rid+"opr","馬連",`${pr.length}組`,pr.map(u=>line(u,uo(u[0],u[1]),K.has(key(u[0],u[1])))).join(""))}${tr.length&&S?fold(rid+"otr","三連複",`${tr.length}組`,tr.map(u=>line(u,so(u))).join("")):""}`:""}
+    ${sf.length?`<h3>三連複<span>オッズの低い順</span></h3>`+(sj.length?fold(rid+"sfj",`${j}番を含む組`,"15組",sj.slice(0,15).map(x=>line(x.k,x.v)).join("")+`<div class="note">${j}番を含む${sj.length}組：最低 ${sj[0].v}・中央 ${sj[Math.floor(sj.length/2)].v}・最高 ${sj[sj.length-1].v}。</div>`):"")+fold(rid+"sfa","全体","15組",sf.slice(0,15).map(x=>line(x.k,x.v)).join("")):(U?`<div class="note">三連複オッズはまだ出ていません。</div>`:"")}
+  </div>`; }
+function oyaLine(h){ const m=(h&&h.haha)||{}, a=[h&&h.sire?`父 ${esc(h.sire)}`:"", m.name?`母 ${esc(m.name)}${m.rec?`（${esc(m.rec)}）`:""}`:""].filter(Boolean); if(!a.length) return "";
+  return `<div class="note">${a.join("・")}${m.url&&/^https?:/.test(m.url)?` ・<a href="${esc(m.url)}" target="_blank" rel="noopener" style="color:inherit">出典</a>`:""}</div>`; }
+function runsHtml(h){ const R=(h&&h.runs)||[]; if(!R.length) return "";
+  return fold("runs","近走",`${R.length}走`,R.map(r=>`<div class="rn"><div class="a"><b>${r.fin!=null?esc(r.fin)+"着":"—"}</b><small>${[r.heads?esc(r.heads)+"頭":"",r.pop!=null?esc(r.pop)+"番人気":""].filter(Boolean).join("・")}</small></div>
+    <div class="b"><div>${esc(String(r.date||"").slice(5))} ${esc(r.venue||"")}${esc(r.sur||"")}${esc(r.dist||"")}${r.going?`・${esc(r.going)}`:""}${r.cls?`　<b>${esc(r.cls)}</b>`:""}</div>
+    <small>${[r.corners?`通過 ${esc(r.corners)}`:"",r.agari?`上がり ${esc(r.agari)}`:"",r.margin!=null?`着差 ${esc(r.margin)}`:"",r.pace?`ペース ${esc(r.pace)}`:"",r.jk?esc(cutN(r.jk)):""].filter(Boolean).join("・")}</small></div></div>`).join("")); }
+
+/* ===== 鞍ビュー（V8 の順番＝馬の診断 → 展開を重ねる → 買い目） ===== */
+function setTk(rid,i){ UI.tk[rid]=i; render(true); }
+function setMy(rid,n){ const p=PACK[rid], k=`${p.venue}${p.r}R`, D=JIKU[p.date]||(JIKU[p.date]={}), d=new Date(), z=v=>String(v).padStart(2,"0");
+  if(D[k]&&D[k].n===n) delete D[k]; else D[k]={n,t:`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`};
+  if(!(D[k]&&D[k].n)){ UI.jm[rid]=false; } UI.off[rid]={};
+  if(!Object.keys(D).length) delete JIKU[p.date]; saveJ(); render(true); }
+function setJm(rid,on){ UI.jm[rid]=on; UI.off[rid]={}; render(true); }
+function jump(id){ const el=$(id); if(el) el.scrollIntoView({block:"start"}); }
+function railSync(){ const bs=[...document.querySelectorAll(".rail button")]; if(!bs.length) return; let cur=bs[0].dataset.s;
+  bs.forEach(b=>{ const el=$(b.dataset.s); if(el&&el.getBoundingClientRect().top<220) cur=b.dataset.s; });
+  bs.forEach(b=>b.classList.toggle("on",b.dataset.s===cur)); }
+window.addEventListener("scroll",railSync,{passive:true});
+
+async function race(rid,keep){
+  if(!PACK[rid]) PACK[rid]=await tryJ(`${PUB}p2/${rid}.json`);
+  if(!UMR[rid]) UMR[rid]=await tryJ(`${PUB}p2/um_${rid}.json`);
+  if(!SFR[rid]) SFR[rid]=await tryJ(`${PUB}p2/sf_${rid}.json`);
+  const y=await loadYomi(rid), p=PACK[rid];
+  if(!p){ $("app").innerHTML=`<div class="top"><div class="wrap"><button class="back" onclick="go('')" aria-label="一覧へ">‹</button><div class="ttl">この鞍のデータはまだありません</div></div></div>`; return; }
+  const top=right=>`<div class="top"><div class="wrap"><button class="back" onclick="go('')" aria-label="一覧へ">‹</button><div class="ttl">${esc(p.venue)}${p.r}R</div>${right||(UI.rfAt?`<div class="han">${rfNote()}</div>`:"")}<div class="hb">${labUrl(p)?`<a href="${esc(labUrl(p))}" target="_blank" rel="noopener">ラボ</a>`:""}${rfBtn()}</div></div></div>`;
+  const hero=extra=>pkRow(rid)+`<div class="hero"><div class="lbl">${esc(p.venue)} ${p.r}R${y&&y.mihon?`<span class="mihon">見本</span>`:""}</div><h1>${esc(p.race_name)}</h1>
+      <div class="pills"><span class="pill num">${esc(p.post_time)} 発走</span><span class="pill">${esc(p.course)}</span><span class="pill">${p.heads}頭</span>${cd(p.post_time)?`<span class="pill ${cd(p.post_time)==="発走済み"?"":"a"}">${cd(p.post_time)}</span>`:""}</div>${extra||""}</div>`;
+  if(!y){ YOMI[rid]=null; paint(frame(rid,top(),`${hero()}<div class="empty" style="margin-top:16px">この鞍の読みはまだ出ていません。出馬表とオッズは見られます。</div>`),keep); if(!keep) window.scrollTo(0,0); return; }
+  if(!y.an.length&&!y.diag&&!y.kaime.length&&!y.betsu){ paint(frame(rid,top(`<div class="han"><b>${esc(y.kind)}の版</b> ${esc(hhmm(y.gen))}</div>`),`${hero()}<div class="empty" style="margin-top:16px">この鞍は展開の読みがまだ出ていません。出馬表とオッズは見られます。</div>${y.head?`<div class="tx">${esc(y.head)}</div>`:""}`),keep); if(!keep) window.scrollTo(0,0); return; }
+  const ti=Math.min(UI.tk[rid]||0,Math.max(0,y.an.length-1)), tk=y.an[ti], inTk=new Set(tk?(tk.uma||[]).map(u=>+u.num):[]);
+  const m=myJ(rid), chg=new Set(y.kawatta.filter(k=>k.shu!=="軸").flatMap(k=>k.num||[]));
+  Object.values(y.hs).forEach(h=>{ if(h.kehai||h.bataiju&&Math.abs(h.bataiju.zougen)>=10) chg.add(+h.num); });
+  const jt=n=>y.jiku.includes(+n)?`<em>読みの軸</em>`:"", nmOf=n=>esc(hOf(rid,n).name||"");
+  const dot=n=>`<button class="hd w${wakuOf(rid,n)} ${inTk.has(n)?"on":""} ${y.jiku.includes(n)?"jiku":""} ${m&&m.n===n?"my on":""}" onclick="openH('${rid}',${n})" aria-label="${n}番 ${nmOf(n)}">${n}${chg.has(n)?`<i class="ch"></i>`:""}</button>`;
+  const hrow=(n,why)=>`<button class="hr" onclick="openH('${rid}',${n})">${no(rid,n)}<div class="bd"><div class="l1"><span class="nm">${nmOf(n)}</span>${jt(n)}</div>${strip(y,n)}${fds(y,n)}${why?`<div class="wy">${esc(why)}</div>`:""}</div><span class="go">›</span></button>`;
+  const wk=y.wakareme, T=y.betsu?"決まり方":"展開";
+  const u=named(y); if(m&&m.n&&!u.includes(m.n)) u.push(m.n); u.sort((a,b)=>a-b);
+  const jm=!!(UI.jm[rid]&&m&&m.n), has=rowsOf(rid).length>0;
+  const wl=arr=>arr.map(x=>`<div class="fr"><div class="l2">${no(rid,+x.num)}</div><div class="w"><b>${nmOf(x.num)}</b><br>${esc(x.why||"")}${x.zure?`<div class="note">位置の食い違い：${esc(x.zure)}</div>`:""}</div></div>`).join("");
+  const MK={前:"t-mae",後ろ:"t-sashi",中立:"t-hoka"};
+  const KL=kataList(rid), KF=katachi(rid), KU=umaOf(KF);
+  const uc=n=>`<button onclick="openH('${rid}',${n})">${no(rid,n)}<span>${esc(hOf(rid,n).name||"")}</span>${y.jiku.includes(n)?`<em>読みの軸</em>`:""}</button>`;
+  /* 1 馬の診断：展開を考える前の評価（強い順）と、全頭の5項目 */
+  const jo=n=>{ const i=y.jouni.findIndex(x=>+x.num===n); return i<0?99:i; };      /* 強い順に挙がった馬を先に、あとは強い項目の多い順 */
+  const all=p.horses.map(h=>+h.num).sort((a,b)=>jo(a)-jo(b)||dscore(y.hs[b])-dscore(y.hs[a])||a-b);
+  const DW=UI.dw[rid]||{}, dwOn=K5.some(k=>DW[k]); if(dwOn){ const ix=new Map(all.map((n,i)=>[n,i])); all.sort((a,b)=>dwScore(y.hs[b],DW)-dwScore(y.hs[a],DW)||ix.get(a)-ix.get(b)); }
+  const s1=y.diag?`<section id="s1"><h2><span class="n">1</span>馬の診断</h2><p class="h2s">展開を考える前に、1頭ずつ 力・状態・条件・陣営・前走 を診た。強い順。</p>
+      ${dlegOf()}
+      ${y.jouni.map((x,i)=>`<button class="jn ${i===0?"first":""}" onclick="openH('${rid}',${+x.num})"><span class="rk">${i+1}</span><div class="bd"><div class="l1">${no(rid,+x.num)}<span class="nm">${nmOf(x.num)}</span>${jt(x.num)}</div>${strip(y,+x.num,true)}${fds(y,+x.num)}<div class="wy">${esc(x.why||"")}</div>${x.otosu?`<div class="ot">どの展開にも入れなかった理由：${esc(x.otosu)}</div>`:""}</div></button>`).join("")}
+      <h3>全${p.heads}頭を比べる<span>${dwOn?`${K5.filter(k=>DW[k]).join("・")}を重く見た順`:AN===2?"診断の強い順":AN===3?"高い項目が多い順":"強い項目が多い順"}・見出しを押すとその項目を重く見る</span></h3><div class="box" style="padding:6px 12px"><table class="mx a${AN}"><tr><th style="width:30px"></th><th class="nmh"></th>${K5.map(k=>`<th><button class="${DW[k]?"on":""}" aria-pressed="${!!DW[k]}" aria-label="${k}を重く見る" onclick="setDw('${rid}','${k}')">${AN===1?k[0]:KS[k]}</button></th>`).join("")}${AN===2?`<th class="sm">%</th>`:""}</tr>${all.map(n=>{ const hh=y.hs[n], pp=pts(hh); return `<tr onclick="openH('${rid}',${n})"><td style="width:30px">${no(rid,n)}</td><td class="nm">${nmOf(n)}</td>${K5.map(k=>{ const d=DV[danOf(hh,k)]||0; const j=AN===2?junOf(rid,n,k):null; return `<td class="c">${AN===2?`<b class="d${d}">${DG[d]}</b>`:`<i class="d${d}"></i>`}</td>`; }).join("")}${AN===2?`<td class="sm">${hsOf(rid,n)??"–"}</td>`:""}</tr>`; }).join("")}</table></div>
+    </section>`:"";
+  const s2=`<section id="s2"><h2><span class="n">${y.diag?2:1}</span>${T}${y.diag?"を重ねる":""}</h2><p class="h2s">${y.betsu?"上位どうしで決まるか、中位が絡むか。":"どの位置の馬が届くかを、確度つきで並べた。"}押すと図と来る馬が替わる。</p>
+      <div class="seg">${y.an.map((t,i)=>`<button class="${i===ti?"on":""}" onclick="setTk('${rid}',${i})"><small>${esc(t.name)} ${esc(tl(t))}</small><b class="num">${t.kakudo}</b></button>`).join("")}</div>
+      <div class="zu"><div class="dir">${y.betsu?"力の段（左が上位）":"進む向き（左が先頭）"}</div>
+        <div class="lanes" style="grid-template-columns:repeat(${y.lanes.length},1fr)">${y.lanes.map(l=>`<div class="lane"><div class="lh">${l}</div><div class="dots">${(y.zu[l]||[]).map(dot).join("")}</div></div>`).join("")}</div>
+        <div class="leg"><span><i style="background:var(--ink)"></i>この${T}で来る馬</span><span><i style="background:var(--lime);box-shadow:0 0 0 3px var(--glow)"></i>読みの軸</span>${chg.size?`<span><i style="background:var(--gold)"></i>当日の材料あり</span>`:""}</div>
+      </div>
+      ${tk?`<div class="tx">${esc(tk.text)}</div><div class="box">${(tk.uma||[]).map(x=>hrow(+x.num,x.why)).join("")}</div>
+        <div class="rowb" style="margin-top:10px"><button class="btn ${myT(rid)===tk.name?"":"ghost"}" style="padding:8px 14px;font-size:13px" aria-pressed="${myT(rid)===tk.name}" onclick="setMyT('${rid}','${esc(tk.name)}')">${myT(rid)===tk.name?`自分はこの${T}（押すと取り消し）`:`自分はこの${T}にする`}</button>${myT(rid)&&myT(rid)!==tk.name?`<span class="note" style="margin:0">いまは ${esc(myT(rid))} を選んでいる</span>`:""}</div>`:""}
+      ${wk||y.yowai?`<h3>この読みの分かれ目</h3><div class="wk">${wk?`<div class="q">${esc(wk.toi)}</div>
+        <div class="eda">${wk.eda.map(e=>{ const i=y.an.findIndex(t=>t.name===e.tenkai), t=y.an[i]; return `<button class="${i===ti?"on":""}" onclick="setTk('${rid}',${i})"><b>${esc(e.kotae)}</b>${t?`<span class="to ${tcls(t,i)}">${esc(t.name)} ${esc(tl(t))}へ</span>`:""}<span class="a">${esc(e.ato||"")}</span></button>`; }).join("")}</div>`
+        :`<div class="yt">${esc(y.yowai)}</div>`}</div>`:""}
+      ${y.soto.length?`<h3>読みの外から来るなら<span>どの${T}にも入れなかった馬</span></h3><div class="box sot">${y.soto.map(x=>hrow(+x.num,x.why)).join("")}</div>`:""}
+    </section>`;
+  const s3=`<section id="s3"><h2><span class="n">${y.diag?3:2}</span>買い目</h2><p class="h2s">馬連。棒の長さは配分。</p>
+      ${!jm&&KL.length>1?`<div class="seg kt">${KL.map(f=>`<button class="${f.id===KF.id?"on":""}" onclick="setKata('${rid}','${f.id}')"><small>${esc(f.name)}</small><b class="num">${f.kaime.length}<i>組</i></b></button>`).join("")}</div>`:""}
+      ${!jm&&KF.id==="tk"?`<div class="u4"><div class="lb">${esc(KF.name)} で来る馬</div><div class="u4g">${KF.tkuma.map(uc).join("")}</div></div>`:""}
+      ${!jm&&KU.box.length?`<div class="u4"><div class="lb">ボックスの${KU.box.length}頭</div><div class="u4g">${KU.box.map(uc).join("")}</div></div>`:""}
+      ${!jm&&KU.jiku!=null?`<div class="u4"><div class="lb">${KU.box.length?`足す組＝${KU.jiku}番から次の${KU.aite.length}頭へ`:`軸の${KU.jiku}番と、相手の${KU.aite.length}頭`}</div><div class="u4g">${(KU.box.length?KU.aite:[KU.jiku,...KU.aite]).map(uc).join("")}</div></div>`:""}
+      <p class="h2s" id="kmkata" style="margin-top:10px"></p>
+      ${y.shoubu&&!jm&&["A","yomi"].includes(KF.id)?`<div class="tx" style="margin-top:0"><span class="kata">${esc(y.shoubu.kata)}</span> ${esc(y.shoubu.text)}</div>`:""}
+      <div class="box" id="kmlist">${kaimeRows(rid)}</div>
+      ${!jm&&has&&KF.kaime.some(k=>k.tenkai)?`<div class="note">薄い行は、いま選んでいる${T}では来ない組。戻り＝買った総額に対して、その組が当たった時に戻る倍率（オッズは配信時点）。</div>`:""}
+      <h3>自分の軸<span>${m?"残しました。もう一度押すと取り消し":"1頭押すと端末に残る。買わない鞍でも残せる"}</span></h3>
+      <div class="mjs">${u.map(n=>`<button class="mj ${m&&m.n===n?"on":""}" aria-pressed="${!!(m&&m.n===n)}" onclick="setMy('${rid}',${n})">${no(rid,n)}<span>${nmOf(n)}</span></button>`).join("")}
+        <button class="mj ${m&&m.n===0?"on":""}" onclick="setMy('${rid}',0)"><span>この中にいない</span></button></div>
+      <div class="rowb">
+        ${m&&m.n?(jm?`<button class="btn ghost" onclick="setJm('${rid}',false)">読みの買い目に戻す</button>`:`<button class="btn" onclick="setJm('${rid}',true)">${m.n}番から馬連を組む</button>`):""}
+        ${has?`<label class="bud">予算<input id="bud" type="number" inputmode="numeric" step="100" min="0" placeholder="円" value="${UI.bud[rid]||""}" oninput="setBud('${rid}',this.value)"></label>
+        <button class="btn ghost" onclick="addLog('${rid}',this)">買った記録に入れる</button>`:""}
+      </div></section>`;
+  const kenSeg=`<div class="seg sm">${[["um","馬連"],["sf","三連複"]].map(x=>`<button class="${(UI.ken[rid]||"um")===x[0]?"on":""}" onclick="setKen('${rid}','${x[0]}')">${x[1]}</button>`).join("")}</div>`;
+  const s3x=UI.ken[rid]==="sf"?`<section id="s3"><h2><span class="n">${y.diag?3:2}</span>買い目</h2>${kenSeg}${sfPanel(rid)}${okPanel(rid)}</section>`
+    :s3.replace('<p class="h2s">馬連。棒の長さは配分。</p>',()=>kenSeg+'<p class="h2s">馬連。棒の長さは配分。</p>').replace(/<\/section>$/,()=>okPanel(rid)+"</section>");
+  const more=[
+    y.jikuObj.length||y.abunai.length||y.hiroeru.length?fold(rid+"jk","軸と、危ない馬・拾える馬",`軸 ${y.jiku.join("・")}番`,
+      `${y.jikuObj.length?`<div class="fh">軸</div>${wl(y.jikuObj)}`:""}${y.abunai.length?`<div class="fh">危ない馬</div>${wl(y.abunai)}`:""}${y.hiroeru.length?`<div class="fh">拾える馬</div>${wl(y.hiroeru)}`:""}`):"",
+    y.jijitsu.length?fold(rid+"jj",y.betsu?"読みの土台にした事実":"展開を決めた事実",`${y.jijitsu.length}個`,
+      `${y.suji?`<div class="yt" style="padding:8px 0">${esc(y.suji)}</div>`:""}${y.jijitsu.map(j=>`<div class="fr"><div class="l2">${y.betsu?"":`<span class="to ${MK[j.muki]||"t-hoka"}">${esc(j.muki||"")}</span>`}</div><div class="w">${esc(j.text)}</div></div>`).join("")}${y.hana&&y.hana.text?`<div class="fr"><div class="l2"><span class="to t-mae">ハナ</span></div><div class="w">${esc(y.hana.text)}</div></div>`:""}`):"",
+    y.head?fold(rid+"hd","前夜の考察のまとめ","",`<div class="yt" style="padding:8px 0">${esc(y.head)}</div>`):"",
+  ].join("");
+  const zr=y.zairyoOk, lack=zr?[zr.dodai?"":"土台",zr.chokyo?"":"調教",zr.shisuu?"":"近走の時計"].filter(Boolean):[];
+  paint(frame(rid,top(`<div class="han"><b>${esc(y.kind)}の版</b> ${esc(hhmm(y.gen))}${NEWV[rid]?`<br><span class="new">新しい版を読み込んだ</span>`:rfNote(true)}</div>`),`
+    ${hero(`${y.shoubu?`<div class="say"><span class="kata">${esc(y.shoubu.kata)}</span> ${y.jiku.length?`軸は <b>${y.jiku.map(n=>`${n}番${nmOf(n)}`).join("・")}</b>。`:""}${y.omoshiro?esc(y.omoshiro.text):""}</div>${y.jikuObj[0]&&y.jikuObj[0].why?`<div class="sayj"><b>軸にした理由</b>${esc(y.jikuObj[0].why)}</div>`:""}`:""}`)}
+    ${y.kawatta.length?`<div class="kw"><div class="kh">前の版から替わった所</div>${y.kawatta.map(k=>`<div class="r"><span class="ks">${esc(k.shu)}</span><span>${esc(k.text)}</span></div>`).join("")}</div>`:""}
+    ${y.src==="kz"?`<div class="note">前夜の考察（オッズ・馬体重・当日の馬場を見る前）。当日の読みが出たら入れ替わる。</div>`:""}
+    ${y.betsu?`<div class="note">${esc(y.betsu.shubetsu||"この種類")}の鞍は走った記録が少なく、展開を読む材料が無い。厩舎・父・騎手の記録、調教、初戦の中身で、全頭を 上位／中位／下位 に置いている。人気とオッズは材料に入れていない。</div>`:""}
+    ${lack.length?`<div class="note">この鞍は ${lack.join("・")} の材料が無いまま診断している。</div>`:""}
+    <div class="rail"><div class="in">${(y.diag?[["s1","馬の診断"]]:[]).concat([["s2",T],["s3","買い目"]]).map((x,i)=>`${i?"<i></i>":""}<button data-s="${x[0]}" class="${i?"":"on"}" onclick="jump('${x[0]}')">${x[1]}</button>`).join("")}</div></div>
+    ${s1}${s2}${s3x}
+    ${more?`<h3>読みの中身</h3>${more}`:""}`),keep);
+  kataLine(rid); if(!keep) window.scrollTo(0,0); railSync();
+}
+
+/* ===== 馬の段 ===== */
+/* 騎手のフルネームと調教師名。p2 の horses[] に jk_full・tr_full・tr_loc があればそれを使う。
+   無い配信物では略した名前（jk・tr から評価の字を外した物）で出す */
+const CARD={};
+const namesOf=(rid,n)=>{ const h=hOf(rid,n), c=((CARD[rid]||{}).horses||[]).find(x=>+x.umaban===+n)||{}, cut=v=>String(v||"").replace(/\(.*?\)|替/g,""), sp=v=>String(v||"").replace(/[\s\u3000]+/g,"");
+  return {jk:sp(h.jk_full||c.jockey)||cut(h.jk), tr:sp(h.tr_full||c.trainer)||cut(h.tr), loc:h.tr_loc||c.trainer_loc||""}; };
+function openH(rid,n){ history.pushState(null,"",`${location.search}#r=${rid}&h=${n}`); sheet(rid,n); }
+function closeH(){ history.back(); }
+function sheet(rid,n){ const y=YOMI[rid], h=hOf(rid,n), m=myJ(rid), nm=namesOf(rid,n), head=`<div class="grab"></div><div class="hh">${no(rid,n)}<div><div class="hn">${esc(h.name||"")}</div><div class="hs">${[esc(h.sexage||""), esc(nm.jk), nm.tr?`${esc(nm.tr)}厩舎${nm.loc?`（${esc(nm.loc)}）`:""}`:""].filter(Boolean).join("・")}${y&&y.jiku.includes(n)&&(AN!==2||y.betsu)?`・<b style="color:var(--acc)">読みの軸</b>`:""}</div></div><button class="x" onclick="closeH()" aria-label="閉じる">×</button></div>`;
+  if(!y){ $("sheet").innerHTML=`<div class="ov" onclick="if(event.target===this)closeH()"><div class="sh">${head}<div class="empty">この鞍の読みはまだ出ていません。</div>${runsHtml(h)}${oyaLine(h)}</div></div>`; document.body.style.overflow="hidden"; return; }
+  const jw=((y.jikuObj||[]).find(x=>+x.num===n)||{}).why||"";
+  const v=y.hs[n]||{}, f=(v.fuda||[]).filter(x=>K5.includes(x.k)), z=v.zairyo, T=y.betsu?"決まり方":"展開";
+  const lane=y.lanes.find(l=>(y.zu[l]||[]).includes(n)), ts=y.an.map((t,i)=>(t.uma||[]).some(x=>+x.num===n)?i:-1).filter(i=>i>=0);
+  const sum=ts.reduce((t,i)=>t+(+y.an[i].kakudo||0),0), jn=y.jouni.findIndex(x=>+x.num===n), so=y.soto.find(x=>+x.num===n);
+  const tj=[v.kehai?`気配：${esc(v.kehai)}`:"", v.bataiju?`馬体重：${v.bataiju.kg}kg（${v.bataiju.zougen>0?"+":""}${v.bataiju.zougen}）`:""].filter(Boolean);
+  const zr=z?[z.kyusha&&z.kyusha!=="-"?`厩舎 ${z.kyusha}`:"",z.chichi&&z.chichi!=="-"?`父 ${z.chichi}`:"",z.kishu&&z.kishu!=="-"?`騎手 ${z.kishu}`:"",z.chokyo?`調教 ${String(z.chokyo).replace(/^評価/,"")}`:"",z.fuda||""].filter(Boolean):[];
+  $("sheet").innerHTML=`<div class="ov" onclick="if(event.target===this)closeH()"><div class="sh" role="dialog" aria-label="${esc(h.name||"")}">${head}
+    ${f.length?`${AN===2?hero3(v,rid,n,jn):AN===3?ring(v):radar(v,rid,n)}${AN!==2&&jn>=0?`<div class="note" style="text-align:center;margin-top:0">展開を考える前の評価で <b style="color:var(--ink)">${jn+1}番目</b></div>`:""}
+      ${AN===2?"":`<h3>診断<span>1頭ずつ5項目</span></h3>`}<div class="box ${AN===2?"c2b":""}">${AN===2&&jw?`<div class="c2 jw" onclick="this.classList.toggle('op')"><div class="ch"><i class="gt jg">軸</i><span class="en" style="letter-spacing:0;font-size:11.5px">軸にした理由</span></div><div class="cw">${esc(jw)}</div></div>`:""}${K5.map(k=>{ const x=f.find(a=>a.k===k); if(!x) return ""; const d=DV[x.dan]??0; if(AN>1) return frow(k,x,d,rid,n); return `<div class="fr"><div class="l"><b>${k}</b><span class="dw d${d}">${esc(x.dan)}</span><div class="mt d${d}"><i></i><i></i><i></i></div></div><div class="w">${esc(x.why)}</div></div>`; }).join("")}</div>`:""}
+    ${runsHtml(h)}${oyaLine(h)}
+    ${tj.length?`<h3 style="color:var(--gold)">当日</h3><div class="yt">${tj.join("　")}</div>`:""}
+    <h3>${y.betsu?"力の段と決まり方":"位置と展開"}</h3>
+    <div class="pos4" style="grid-template-columns:repeat(${y.lanes.length},1fr)">${y.lanes.map(l=>`<i class="${l===lane?"on":""}">${l}</i>`).join("")}</div>
+    ${v.kawari?`<div class="note">今日はいつもより${esc(v.kawari)}の位置。${esc(v.kawariWhy||"")}</div>`:""}
+    <div style="margin-top:8px">${bar(y.an,y.hoka,new Set(ts))}</div>
+    <div class="note">${ts.length?`${ts.map(i=>`${esc(y.an[i].name)} ${esc(tl(y.an[i]))}（${y.an[i].kakudo}）`).join("と")}で来る馬${ts.length>1?`。合わせて ${sum}。${y.betsu?"":"展開が替わっても残る"}`:""}`:`どの${T}でも、来る馬には挙げていない`}</div>
+    ${so?`<div class="note" style="color:var(--gold)">読みの外から来るなら：${esc(so.why)}</div>`:""}
+    ${zr.length?`<h3>材料<span>上・中・下は2歳戦でのこれまでの連対の多さ</span></h3><div class="yt">${zr.map(esc).join("・")}${v.hikken?`<div class="note">材料が揃う馬（道具が付けた印。読みはこの馬を下位にしない）</div>`:""}</div>`:""}
+    ${v.text?`<h3>読み${v.tag?`<span>${esc(v.tag)}</span>`:""}</h3><div class="yt">${esc(v.text)}</div>`:""}
+    <div class="rowb"><button class="btn ${m&&m.n===n?"ghost":""}" onclick="setMy('${rid}',${n});sheet('${rid}',${n})">${m&&m.n===n?"自分の軸を取り消す":"自分の軸にする"}</button></div>
+  </div></div>`;
+  document.body.style.overflow="hidden"; }
+
+/* ===== 下の帯（控え）。コピーの書式は今の画面の kaimeText・jikuText と同じ ===== */
+const jikuRows=()=>Object.keys(JIKU).sort().flatMap(d=>Object.keys(JIKU[d]).map(k=>({d,k,...JIKU[d][k]})));
+const kaimeText=lines=>`${(TODAY&&TODAY.date)||""} 買った記録\n`+lines.map(x=>"- "+x).join("\n");
+function jikuText(){ let d0=""; return jikuRows().map(x=>{ const h=x.d!==d0?`${x.d} 自分の軸\n`:""; d0=x.d; return `${h}- ${x.k} ${x.n?x.n+"番":"この中にいない"} 押した時刻=${x.t}`; }).join("\n"); }
+const allText=()=>[LOG.length?kaimeText(LOG):"",jikuText()].filter(Boolean).join("\n\n");
+function copyText(t,btn){ const o=btn.textContent, done=m=>{ btn.textContent=m; setTimeout(()=>{btn.textContent=o;},1500); };
+  try{ navigator.clipboard.writeText(t).then(()=>done("コピーしました"),()=>alert(t)); }catch(e){ alert(t); } }
+function dropLog(i){ LOG.splice(i,1); saveL(); drawFoot(); hikae(); }
+function dropJ(d,k){ if(JIKU[d]){ delete JIKU[d][k]; if(!Object.keys(JIKU[d]).length) delete JIKU[d]; } saveJ(); drawFoot(); hikae(); if(q().r) render(true); }
+function hikae(){ const J=jikuRows(); if(!J.length&&!LOG.length){ closeHikae(); return; }
+  $("sheet").innerHTML=`<div class="ov" onclick="if(event.target===this)closeHikae()"><div class="sh"><div class="grab"></div><div class="hh"><div class="hn" style="font-size:18px">控え</div><button class="x" onclick="closeHikae()" aria-label="閉じる">×</button></div>
+    <h3>買った記録<span>${LOG.length}件</span></h3>${LOG.length?`<div class="box">${LOG.map((x,i)=>`<div class="sl"><span>${esc(x)}</span><button onclick="dropLog(${i})">消す</button></div>`).join("")}</div>`:`<div class="empty">まだありません</div>`}
+    <h3>自分の軸<span>${J.length}件</span></h3>${J.length?`<div class="box">${J.map(x=>`<div class="sl"><span>${esc(x.d)} ${esc(x.k)} ${x.n?x.n+"番":"この中にいない"}</span><button onclick="dropJ('${x.d}','${x.k}')">消す</button></div>`).join("")}</div>`:`<div class="empty">まだありません</div>`}
+    <div class="rowb"><button class="btn" onclick="copyText(allText(),this)">まとめてコピー</button></div>
+    <div class="note">買ったらコピーして、Mac側で記録する（kaime_ingest.py）。</div></div></div>`; document.body.style.overflow="hidden"; }
+function closeHikae(){ $("sheet").innerHTML=""; document.body.style.overflow=""; const s=q(); if(s.h) sheet(s.r,+s.h); }
+function drawFoot(){ const n=jikuRows().length;
+  $("foot").innerHTML=(n||LOG.length)?`<div class="foot"><div class="in"><button class="ct" onclick="hikae()">控え ›<br>軸 <b>${n}</b>・記録 <b>${LOG.length}</b></button><button class="cp" onclick="copyText(allText(),this)">まとめてコピー</button></div></div>`:""; }
+
+/* ===== 画面の切り替え ===== */
+const q=()=>Object.fromEntries(location.hash.replace(/^#/,"").split("&").filter(Boolean).map(s=>s.split("=")));
+function go(h){ location.hash=h; }
+async function render(keep){ const s=q();
+  if(!s.h){ $("sheet").innerHTML=""; document.body.style.overflow=""; }
+  layout(s);
+  if(s.r){ await race(s.r,keep); if(s.h) sheet(s.r,+s.h); homeCol(s.r); }
+  else if(s.p) prevScreen();
+  else if(s.c) chScreen();
+  else { Object.keys(NEWV).forEach(k=>delete NEWV[k]); await home(); }
+  drawFoot(); }
+let LAST="";
+window.addEventListener("hashchange",()=>{ const s=q(), cur=s.r||(s.p?"p":s.c?"c":""), same=LAST===cur; LAST=cur;
+  if(same&&s.r){ if(s.h) sheet(s.r,+s.h); else { $("sheet").innerHTML=""; document.body.style.overflow=""; } return; } render(); });
+window.addEventListener("popstate",()=>{ const s=q(); if(!s.h){ $("sheet").innerHTML=""; document.body.style.overflow=""; } });
+
+/* ===== 自動で取り直す（3分ごと・画面に戻った時）。入力の途中は描き直さず、次の回で反映する ===== */
+let BUSY=false;
+async function autoReload(){ if(BUSY||!TODAY||document.visibilityState!=="visible") return "skip"; BUSY=true;
+  try{ const s=q(), t=await tryJ(PUB+"TODAY.json"), chg=!!(t&&String(t.generated)!==String(TODAY.generated));
+    V8IDX=undefined; V8P=null;
+    const ny=s.r?await fetchYomi(s.r):null, yChg=!!(ny&&(!YOMI[s.r]||ny.gen!==YOMI[s.r].gen||ny.src!==YOMI[s.r].src));
+    const ch=await tryJ(PUB+"chihou/CHIHOU.json"), chChg=!!(ch&&ch.generated!==(CHI||{}).generated);
+    if(!chg&&!yChg&&!chChg) return "same";
+    const ae=document.activeElement; if(ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)) return "typing";
+    if((q().r||"")!==(s.r||"")) return "moved";
+    if(chChg) CHI=ch;
+    if(chg){ TODAY=t; const i=await tryJ(PUB+"p2/index.json"); if(i) IDX=i; if(s.r){ delete UMR[s.r]; delete SFR[s.r]; const pk=await tryJ(`${PUB}p2/${s.r}.json`); if(pk) PACK[s.r]=pk; } }
+    if(yChg){ if(YOMI[s.r]) NEWV[s.r]=true; YOMI[s.r]=ny; }
+    const wy=window.scrollY, a=document.querySelector(".sh"), st=a?a.scrollTop:0;
+    await render(true); window.scrollTo(0,wy); const b=document.querySelector(".sh"); if(b) b.scrollTop=st;
+    return "redraw";
+  } finally{ BUSY=false; } }
+const VCODE={"札幌":"01","函館":"02","福島":"03","新潟":"04","東京":"05","中山":"06","中京":"07","京都":"08","阪神":"09","小倉":"10"};
+function labUrl(p){ const v=VCODE[String(p.venue||"").trim()], d=String(p.date||"").replace(/-/g,""); return v&&d.length===8&&p.r?`https://www.keibalab.jp/db/race/${d}${v}${String(p.r).padStart(2,"0")}/`:""; }
+const rfBtn=()=>`<button onclick="reloadData(this)" aria-label="データを取り直す">更新</button>`;
+const rfNote=br=>UI.rfAt?`${br?"<br>":""}${UI.rfAt} 取り直し${UI.rfNg?"失敗":""}`:"";
+async function reloadData(b){ if(BUSY||(b&&b.disabled)) return; BUSY=true; if(b){ b.disabled=true; b.textContent="更新中"; }
+  const s=q(), d=new Date(); let ok=true;
+  try{ const t=await tryJ(PUB+"TODAY.json"); if(t) TODAY=t; else ok=false;
+    const i=await tryJ(PUB+"p2/index.json"); if(i) IDX=i;
+    const ch=await tryJ(PUB+"chihou/CHIHOU.json"); if(ch) CHI=ch;
+    V8IDX=undefined; V8P=null;
+    if(s.r){ const pk=await tryJ(`${PUB}p2/${s.r}.json`); if(pk) PACK[s.r]=pk; delete UMR[s.r]; delete SFR[s.r];
+      const ny=await fetchYomi(s.r); if(ny){ if(YOMI[s.r]&&(ny.gen!==YOMI[s.r].gen||ny.src!==YOMI[s.r].src)) NEWV[s.r]=true; YOMI[s.r]=ny; } }
+    else HOMEGEN=null;
+  }catch(e){ ok=false; }
+  UI.rfAt=`${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`; UI.rfNg=!ok;
+  const wy=window.scrollY, a=document.querySelector(".sh"), st=a?a.scrollTop:0;
+  try{ if((q().r||"")===(s.r||"")){ await render(true); window.scrollTo(0,wy); const c=document.querySelector(".sh"); if(c) c.scrollTop=st; } } finally{ BUSY=false; } }
+setInterval(autoReload,180000);
+/* 画面（index.html）の更新を自分で拾う（前の画面の V7.7.8 と同じ）。開いた時・画面に戻った時・10分ごとに配信中の版を見て、違えば版の付いた住所で開き直す（同じ版へは1回だけ） */
+async function verCheck(){ try{ const r=await fetch("index.html?_="+Date.now(),{cache:"no-store"}); if(!r.ok) return;
+    const m=(await r.text()).match(/const VER="([^"]+)"/); if(!m||m[1]===VER) return;
+    const k="derby_ver_reload_"+m[1]; if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k,"1");
+    const u=new URL(location.href); u.searchParams.set("v",m[1]); location.replace(u.toString()); }catch(e){} }
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"){ verCheck(); autoReload(); } });
+setInterval(verCheck,600000); verCheck();
+
+function saveSetup(){ const r=$("su_repo").value.trim(), t=$("su_tok").value.trim(); if(!r||!t) return; lsSet("kv_repo",r); lsSet("kv_token",t); location.reload(); }
+(async function boot(){
+  try{ [TODAY,IDX]=await Promise.all([getJ(PUB+"TODAY.json"),getJ(PUB+"p2/index.json")]); CHI=await tryJ(PUB+"chihou/CHIHOU.json"); }
+  catch(e){ $("app").innerHTML=`<div class="wrap"><div class="load">データを読めませんでした</div></div>`;
+    if(e&&e.message==="NOSETUP") $("app").innerHTML=`<div class="wrap"><h2>初回設定</h2><p class="h2s">この端末で配信物を読むための設定。入れた内容はこの端末の中だけに残る。</p><div class="su"><input id="su_repo" placeholder="所有者/リポジトリ名" autocapitalize="off" autocomplete="off"><input id="su_tok" type="password" placeholder="GitHub トークン" autocomplete="off"><button class="btn" onclick="saveSetup()">保存して読み込む</button></div></div>`;
+    return; }
+  const s=q(); LAST=s.r||(s.p?"p":s.c?"c":""); drawAn(); render();
+})();
+</script>
+</body>
+</html>
